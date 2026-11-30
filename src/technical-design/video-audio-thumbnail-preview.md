@@ -3,7 +3,7 @@ type: DesignDoc
 title: "影音（VIDEO / AUDIO）thumbnail 與 preview 產生流程"
 resource: "https://github.com/cofacts/kb/blob/main/src/technical-design/video-audio-thumbnail-preview.md"
 tags: [cofacts, design-docs, technical-design, rumors-api, multimedia]
-timestamp: "2026-11-24T20:00:00+08:00"
+timestamp: "2026-11-29T20:00:00+08:00"
 ---
 
 # 影音（VIDEO / AUDIO）thumbnail 與 preview 產生流程
@@ -11,13 +11,12 @@ timestamp: "2026-11-24T20:00:00+08:00"
 ## 摘要
 
 - **建議：** 用 Google Transcoder API（方案 A）產生變體，PoC 已通過（§4.6）。由 rumors-api 在上傳完成後直接建立 job，漏掉的由排程的 script 補上（§4.5）。Cloud Run 上的 ffmpeg（方案 C）留作退路。不建議 Cloudflare Stream（方案 B）。
-- **產出：** VIDEO 有高 240 的 JPEG thumbnail 與前 30 秒的 H.264 mp4 preview。AUDIO 不產生變體，THUMBNAIL 與 PREVIEW 都回傳 `null`，由前端顯示聲音圖示，要聽原檔就登入（§5.2）。
+- **產出：** VIDEO 有高 240 的 JPEG thumbnail，preview 是整支影片的 JPEG spritesheet（4 × 3 共 12 格，沒有聲音，§5.1、§5.5）。AUDIO 不產生變體，THUMBNAIL 與 PREVIEW 都回傳 `null`，由前端顯示聲音圖示，要聽原檔就登入（§5.2）。
 - **存取：** 與 IMAGE 相同。未登入者可以取得 thumbnail 與 preview，不能取得 original。resolver 只在變體檔案存在時回傳 URL（§6、§10）。
-- **成本：** 既有檔案補產約 US$162，之後每月幾美元（§8）。
+- **成本：** 既有檔案補產約 US$636，之後每月約 US$10（§8）。sprite 是否另外計費，要等帳單確認（§11 #4）。
 - **上線：** rumors-api 一回傳 URL，LINE bot 的呈現就會改變，所以 resolver 加上預設關閉的開關，變體產生並驗證後才開啟（§9.5）。
-- **阻塞實作的項目：** 建立 job 前要先取得片長與有無音軌，做法尚未決定（§7.1、§11 #19）。sprite 是否另外計費，要等帳單確認（§11 #4）。GCP 權限已具備（§11 #1）。
-- **討論中：** VIDEO 的 preview 改為整支影片的 spritesheet（§5.5、§11 #19）。這個方向不需要探測片長與音軌，但補產費用會變為約 US$636。文章詳情頁的呈現要與設計師討論。
-- **已決定：** 補產只處理有對應文章的檔案，約 2.2 萬個（§11 #18）。AUDIO 不放 preview，也不建立 Transcoder job（§5.2）。
+- **待決定：** 是否讓 LINE bot 取得 ORIGINAL，這決定 LIFF 文章頁要怎麼改（§5.5、§11 #20）。spritesheet 的格數、尺寸與文章詳情頁的呈現由設計師決定（§11 #8）。GCP 權限已具備（§11 #1）。
+- **已決定：** VIDEO 的 preview 是整支影片的 spritesheet，建立 job 前不需要探測片長、音軌與長寬比（§5.5、§11 #19）。補產只處理有對應文章的檔案，約 2.2 萬個（§11 #18）。AUDIO 不放 preview，也不建立 Transcoder job（§5.2）。
 
 ## 1. 背景與目標
 
@@ -34,7 +33,7 @@ timestamp: "2026-11-24T20:00:00+08:00"
 
 **不在範圍：** 網站前端 UI、LINE bot 的程式修改、影片逐字稿與內容分析。
 
-**受影響但不用改程式的 client：** LINE bot。它已經會查詢 VIDEO 與 AUDIO 的 `THUMBNAIL` 與 `PREVIEW`，rumors-api 一開始回傳 URL，聊天室與 LIFF 的呈現就會跟著改變（§2.6）。因此本文的規格必須同時符合 LINE 的限制。
+**受影響的 client：** LINE bot。它已經會查詢 VIDEO 與 AUDIO 的 `THUMBNAIL` 與 `PREVIEW`，rumors-api 一開始回傳 URL，聊天室與 LIFF 的呈現就會跟著改變（§2.6）。因此本文的規格必須同時符合 LINE 的限制。聊天室不用改程式。LIFF 文章頁目前用 `<video>` 播放 PREVIEW，PREVIEW 改為 JPEG 後必須修改，而且要在 production 開啟開關前上線（§5.5、§9.5）。
 
 ## 2. 現況（已查證）
 
@@ -93,7 +92,7 @@ media entry 在 Elasticsearch 與 DB 裡沒有任何紀錄。它是 GCS 上的�
 - 它假設輸入是 mp4（`.inputFormat('mp4')`）。
 - 編碼器選 SVT-AV1。壓縮率高，編碼也慢，是 CPU 飆高的合理嫌疑，但關閉說明沒有附量測數據（**待確認**）。
 
-本文沿用它的**時間長度設定**（preview 取前 30 秒），不沿用「在 Node 程序內串流轉檔」的結構，也不沿用 AV1。
+本文不沿用「在 Node 程序內串流轉檔」的結構，也不沿用 AV1。preview 的型態也不同：#334 是前 30 秒的 mp4，本文是整支影片的 spritesheet（§5.5）。
 
 ### 2.4 Penpot 中影音的呈現
 
@@ -148,11 +147,11 @@ Penpot 中所有圖片位置填的都是同一張示意照片（600 × 815），
 
 這代表三件事：
 
-1. rumors-api 一回傳 VIDEO 與 AUDIO 的 URL，LINE bot 不用改程式就會開始顯示。
+1. rumors-api 一回傳 VIDEO 與 AUDIO 的 URL，LINE bot 不用改程式就會開始顯示。PREVIEW 改為 JPEG spritesheet 後，LIFF 文章頁的 `<video>` 無法播放，這部分要改程式（§5.5）。
 2. `THUMBNAIL` 會被放進 Flex Message 的 image 元件，必須符合它的限制（§5.1）。
 3. Flex Message 是交給 LINE App 繪製的 JSON，無法像網頁的 `<img onerror>` 那樣在載入失敗時換成預設圖。URL 指向不存在的檔案時，聊天室只會出現破圖（§10）。
 
-LINE bot 不是 `WEBSITE` client，所以 LIFF 文章頁本來就拿不到 original，只能用 `PREVIEW`。
+LINE bot 不是 `WEBSITE` client，所以 LIFF 文章頁目前拿不到 original，只能用 `PREVIEW`。是否改為開放見 §11 #20。
 
 ### 2.7 #326 的討論脈絡
 
@@ -181,7 +180,7 @@ R4 的強度與 #326 原文不同：#326 寫的是「hopefully audio」（§2.7�
 
 ### 4.1 方案 A：Google Transcoder API
 
-- **做法：** 上傳完成後建立一個 Transcoder job。輸入是 `gs://…/video/<hash>/original`，輸出寫回同一個 GCS 目錄。preview 用 job 的剪輯功能輸出 30 秒 SD mp4（計價頁範例 2 說明剪輯後只計輸出長度）。縮圖用 `spriteSheets`。
+- **做法：** 上傳完成後建立一個 Transcoder job。輸入是 `gs://…/video/<hash>/original`，輸出寫回同一個 GCS 目錄。thumbnail 與 preview 都用 `spriteSheets` 產生 JPEG。job 至少要有一個影片串流，所以會附帶輸出一支低畫質 mp4，job 完成後刪除（§7.1）。
 - **觸發方式：** rumors-api 在 `onUploadStop` 後直接呼叫 `createJob`（一次 API 呼叫，不吃 CPU，不需要 Cloud Run）。mrorz 在 #326 原本提議以 GCS 事件經函式觸發（§2.7），後來改為直接呼叫（§4.5）。
 - **已知缺口：**
   - 官方 sprite 文件只描述「均勻分佈張數」與「每 n 秒一張」兩種模式。PoC 確認 `totalCount = 1` 搭配 1 秒到 2 秒的取幀區間可以產出單張 JPEG（§4.6）。
@@ -189,7 +188,8 @@ R4 的強度與 #326 原文不同：#326 寫的是「hopefully audio」（§2.7�
   - 輸出檔名由 mux stream 的 `fileName` 與 sprite 的 `filePrefix` 決定，sprite 會在前綴後加上流水號與副檔名。PoC 確認檔名無法完全對齊慣用名稱，所以直接以 Transcoder 的輸出檔名作為變體名稱（§4.6、§5.4）。
   - 官方文件說明可以輸出純音訊，PoC 確認接受純音訊輸入，可以輸出前 30 秒的 AAC（§4.6）。
   - 計價頁沒有說明 sprite 與縮圖是否另外計費，**仍待確認**，要等 PoC 的帳單出現（§11 #4）。
-  - 輸入影片沒有音軌時，job 設了音訊串流會失敗（PoC 實測，§4.6）。建立 job 前必須先知道有沒有音軌。
+  - 輸入影片沒有音軌時，job 設了音訊串流會失敗（PoC 實測，§4.6）。job 不宣告音訊串流就不受影響（§7.1）。
+  - sprite 的取幀時間以輸出的時間軸為準，所以 spritesheet 要涵蓋整支影片，附帶的 mp4 就必須是整支影片，費用依片長計算（§8.3）。
   - 沒有把聲音畫成波形圖的功能。AUDIO 的 thumbnail 改為回傳 `null`（§5.2）。
 
 ### 4.2 方案 B：Cloudflare Stream
@@ -213,7 +213,7 @@ R4 的強度與 #326 原文不同：#326 寫的是「hopefully audio」（§2.7�
 
 | 面向 | A：Transcoder API | B：Cloudflare Stream | C：Cloud Run + ffmpeg |
 | --- | --- | --- | --- |
-| **成本** | 一次性補產約 US$162（AUDIO 不產生變體）。之後每月約 US$2.5。每支影片 US$0.0075，與原片長度無關（輸出只算 30 秒）。sprite 是否計費待確認 | 每月儲存費，隨總分鐘數計：平均 1／3／5 分鐘分別為 US$110／325／540 每月，且隨新增影片持續上升 | 一次性補產約 US$34／69／206（每支處理 30／60／180 秒的情境）。之後每月約 US$0.5 到 3.1。處理時間待實測 |
+| **成本** | 一次性補產約 US$636（AUDIO 不產生變體）。之後每月約 US$10。依片長計費，平均每支約 US$0.03。sprite 是否計費待確認 | 每月儲存費，隨總分鐘數計：平均 1／3／5 分鐘分別為 US$110／325／540 每月，且隨新增影片持續上升 | 一次性補產約 US$34／69／206（每支處理 30／60／180 秒的情境）。之後每月約 US$0.5 到 3.1。處理時間待實測 |
 | **延遲**（上傳到可用） | PoC 實測處理時間中位數 1.7 秒、最長 5 秒，與片長無明顯關係。另有排隊時間：同時送出 40 個 job 時，有 2 個約 2 分鐘後才開始（§4.6）。文件未給 SLA。互動模式併發上限 20、批次模式 10（每 region） | 上傳加 Stream 轉碼後才有 thumbnail，時間依影片長度，待確認 | Eventarc 派送、冷啟動、ffmpeg 處理，預估 1 到 2 分鐘內（假設，待實測） |
 | **維運負擔** | 低。無伺服器、無映像。要管 job 設定、IAM、配額 | 低到中。多一個供應商帳號與計費，要管 API token、signed token、影片同步 | 中。要維護映像、ffmpeg 版本、觸發器、逾時與記憶體、dead-letter 與告警 |
 | **與現有 GCP 整合** | 高。輸入輸出都是 GCS，與目前 bucket 結構相容。需啟用 API、授權 service account | 低。資料要離開 GCP。影片在兩邊各一份 | 高。同 bucket、同目錄，與 media-manager 的目錄慣例一致。需要 Cloud Run、Eventarc、Pub/Sub 權限（待確認） |
@@ -232,7 +232,7 @@ R4 的強度與 #326 原文不同：#326 寫的是「hopefully audio」（§2.7�
 
 1. **它直接處理 #334 的根本顧慮。** #334 的問題不只是拖慢 API server，而是吃 CPU 的轉檔工作要由我們自己扛。方案 C 把 ffmpeg 搬到 Cloud Run，隔離了影響範圍，但機器規格、記憶體、逾時、OOM 與壞檔重試仍由我們維運。mrorz 在 #326 面對同一個顧慮時，提的是改用代管的 Transcoder，而不是把 ffmpeg 搬到另一個服務（§2.7）。
 2. **需要的權限最少，也不必另外核定。** 由 rumors-api 直接呼叫 `createJob` 時，只需啟用 Transcoder API 並設定 IAM。方案 C 需要 Cloud Run、Eventarc、Pub/Sub、Artifact Registry，而且「在 Cloud Run 上跑 ffmpeg」是否符合 R1 也需要確認（§11）。
-3. **成本差距可以忽略。** 補產方案 A 約 US$163，方案 C 約 US$34 到 206。之後兩者每月都只有幾美元（§8.6）。
+3. **成本差距不大。** 補產方案 A 約 US$636，方案 C 約 US$34 到 206（方案 C 的數字是以前 30 秒 preview 估算的）。之後方案 A 每月約 US$10，方案 C 只有幾美元（§8.6）。
 4. **方案 C 的規格優勢對使用者影響小。** C 能做、A 做不到的有兩項：
    - AUDIO 的波形縮圖。120 × 120 的語音波形彼此幾乎一樣，傳達的資訊有限。改為 THUMBNAIL 回傳 `null`，網站顯示聲音圖示，LINE bot 維持純文字（§5.2）。
    - 挑選代表幀。A 只能在固定時間點取幀，片頭是黑畫面時縮圖會是黑的。這影響品質，不影響功能。PoC 抽查沒有黑畫面（§4.6）。
@@ -270,14 +270,24 @@ PoC 結果見 §4.6：前三項通過，抽查沒有黑畫面，sprite 計費等
 
 1. **剪輯終點不能超過片長。** `editList` 的 `endTimeOffset` 大於輸入長度時 job 會失敗。必須先取得片長，並設為 min(30, 向下取整的片長)。
 2. **無音軌的輸入不能宣告音訊串流。** 否則 job 失敗，錯誤是 atom 沒有音軌。必須先知道有沒有音軌。
-3. **sprite 的尺寸欄位是 `spriteWidthPixels` 與 `spriteHeightPixels`。** PoC 當時記為兩者都必填，但實際遇到的錯誤是欄位名稱寫錯，沒有驗證只填一邊的情況。[JobConfig 文件](https://docs.cloud.google.com/transcoder/docs/reference/rest/v1/JobConfig)寫明只需填寫寬或高，另一邊由 API 依長寬比計算。若兩者都必填，建立 job 前就要先知道影片的長寬比（**待確認**）。
+3. **sprite 的尺寸欄位是 `spriteWidthPixels` 與 `spriteHeightPixels`，只填高度即可。** 影片串流的欄位則是 `heightPixels`，兩者名稱不同。PoC 當時記為寬高都必填，但實際遇到的錯誤是欄位名稱寫錯。2026-11-27 補測確認只填高度可行（見下方補測），所以建立 job 前不需要知道影片的長寬比。
 4. **單聲道要指定 `channelLayout`。** `channelCount = 1` 要搭配 `["fc"]`。
 5. **輸出檔名固定規則：** sprite 是 `<filePrefix>0000000000.jpeg`，影片是 `<mux key>.mp4`。純音訊的 mp4 容器副檔名也是 `.mp4`，不是 `.m4a`。
 6. **API 啟用後的第一個 job 失敗過一次**，錯誤是 Cloud Storage 權限不足，重送後成功。推測是 service agent 剛啟用，尚未確認。
 
-**對流程的影響：** 上述 1 與 2 代表建立 job 前需要探測片長與音軌，這一步要放進 §7。
+**對流程的影響：** 上述 1 與 2 只在剪輯或宣告音訊串流時發生。整支影片的 spritesheet 兩者都不需要（§5.5），所以建立 job 前不必探測。
 
-**尚未驗證：** sprite 計費、job 狀態保留多久、損毀檔案的行為、短於 30 秒的音訊、超過 40 個並發 job 的配額。
+**補測（2026-11-27）：** 以一支 10 秒、476 × 854 的直式 production 影片，送出 §7.1 的 job 設定（不設 `editList`、不宣告音訊串流、所有尺寸只填高度），輸出寫到 `poc-transcoder/sprite-hcheck/`。job 成功，結果如下：
+
+| 輸出 | 設定 | 實際 |
+| --- | --- | --- |
+| thumbnail | `spriteHeightPixels` 240，`totalCount` 1 | 132 × 240，8 KB |
+| preview | `spriteHeightPixels` 180，4 × 3，`totalCount` 12 | 400 × 540，每格 100 × 180，51 KB。12 格平均分布於整支影片 |
+| 附帶的 mp4 | `heightPixels` 360，無音訊 | 200 × 360，與原片等長，462 KB |
+
+寬度由 Transcoder 依原片比例計算，並向下取為偶數。
+
+**尚未驗證：** sprite 計費、job 狀態保留多久、損毀檔案的行為、短於 30 秒的音訊、超過 40 個並發 job 的配額、極短影片（1 秒以下）的 spritesheet。
 
 ## 5. thumbnail 與 preview 規格
 
@@ -288,15 +298,15 @@ PoC 結果見 §4.6：前三項通過，抽查沒有黑畫面，sprite 計費等
 | 變體 | 型態 | 規格 | 對應的 Penpot 位置 |
 | --- | --- | --- | --- |
 | `jpg240h0000000000.jpeg`（THUMBNAIL） | 靜態 JPEG | 高 240 px，等比縮放，不放大，品質比照現有 IMAGE 的 `jpg240h`。由 Transcoder 的 `spriteSheets` 在固定時間點取一幀（起始值 1 秒，影片更短時取第一幀），無法自動避開黑畫面（§4.1） | 列表卡 120 × 120（2 倍螢幕 240 × 240）。前端用 `object-fit: cover` 裁成方形，與 IMAGE 的處理一致 |
-| `mp4-600w30s.mp4`（PREVIEW） | mp4（H.264 + AAC，moov 在檔頭以便邊下載邊播放） | 取前 30 秒（不足則全長）。寬不超過 600、高不超過 800，等比縮小，不放大。PoC 實測檔案大小中位數約 2.5 MB，最大 2.6 MB（§4.6）。保留聲音，AAC 64 kbps | 訊息頁欄寬 658、手機 303。寬度 600 與 IMAGE 的 `webp600w` 一致 |
+| `sprite180h0000000000.jpeg`（PREVIEW） | 靜態 JPEG spritesheet，沒有聲音 | 從整支影片平均取 12 幀，排成 4 × 3。每格高 180 px，寬度依原片比例計算，quality 80。直式 9:16 約 400 × 540，橫式 16:9 約 1280 × 540。補測的直式樣本為 51 KB（§4.6）。格數與尺寸是暫定值（§11 #8） | 訊息頁欄寬 658、手機 303。呈現方式待設計師決定（§5.5） |
 
 變體名稱就是 Transcoder 的輸出檔名，命名方式見 §5.4。
 
 **THUMBNAIL 必須是 JPEG 或 PNG。** LINE bot 把 `THUMBNAIL` 直接放進 Flex Message 的 image 元件（§2.6）。依 [LINE Messaging API 的 OpenAPI 定義](https://github.com/line/line-openapi/blob/main/messaging-api.yml)（`FlexImage.url`），限制是：HTTPS（TLS 1.2 以上）、JPEG 或 PNG、最大 1024 × 1024 px、最大 10 MB、URL 最長 2,000 字元。這個縮圖符合以上全部。現行 signed URL 約 700 字元。日後若要把 THUMBNAIL 改成 webp、GIF 或短片，LINE bot 會壞，必須另開變體。
 
-編碼選 H.264 而不是 #334 的 AV1。LIFF 文章頁會用 `<video>` 直接播放 `PREVIEW`（§2.6），執行環境是 LINE 的內建瀏覽器（iOS 為 WKWebView）。H.264 加 AAC 的 mp4 在 iOS 與 Android 都能直接播放。AV1 在舊裝置上不一定能硬體解碼，實際的裝置分布**待確認**。H.264 檔案較大，但在 §8 的假設下儲存與傳輸成本可以忽略。
+Transcoder 的 job 至少要有一個影片串流，所以每個 job 都會附帶輸出一支 mp4。它設為 H.264、高 360、無音訊，檔名 `discard.mp4`，不是變體，job 成功後刪除（§7.1）。Transcoder 依這支 mp4 的長度計費，所以它必須是 SD（小於 1280 × 720）。
 
-PoC 使用的編碼參數：影片為 H.264 main profile、600 kbps、24 fps，rate control 沿用 Transcoder 的預設值（VBR）。聲音為 AAC 64 kbps 單聲道。縮圖為 JPEG，quality 80。600 kbps 加 64 kbps 播 30 秒約 2.5 MB，與實測大小一致。Transcoder 輸出的 mp4 的 moov 在檔頭（PoC 已確認，§4.6）。
+縮圖與 spritesheet 的參數：JPEG，quality 80，尺寸只填高度（`spriteHeightPixels`），寬度由 Transcoder 依原片比例計算（§4.6）。
 
 ### 5.2 AUDIO
 
@@ -313,12 +323,11 @@ LINE bot 維持現狀：聊天室的候選訊息因為 `THUMBNAIL` 是 `null`，
 
 ### 5.3 第一版不做的型態
 
-設計稿目前沒有影音專屬的設計（§2.4），列表卡是否要動態效果尚未確定（§11 #8）。下面三種型態第一版先不做，理由是需求與技術限制：
+設計稿目前沒有影音專屬的設計（§2.4），列表卡是否要動態效果尚未確定（§11 #8）。下面兩種型態第一版先不做，理由是需求與技術限制：
 
 | 型態 | 第一版不做的理由 |
 | --- | --- |
 | 動態 GIF | LINE bot 的 `THUMBNAIL` 只能是 JPEG 或 PNG（§5.1），所以不能放在 THUMBNAIL 下，要另開變體。檔案大小也未知（研究文件的筆記提到 Cloudflare 的 GIF 可能十幾 MB，未實測，**待確認**） |
-| sprite sheet（多張圖拼成一張） | #326 與合約沒有要求。前端要依時間軸切圖才有用。改作 PREVIEW 的提議見 §5.5 |
 | 5 秒 2 倍速短片當 thumbnail（#334 做法） | 同樣不符合 LINE 的 `THUMBNAIL` 限制。短片比靜態圖多載入與解碼的負擔，也需要另開變體 |
 
 第一版只做靜態 JPEG，是因為它是 LINE bot 唯一能用的 `THUMBNAIL` 型態。列表卡是否要動態效果，由設計師決定（§11 #8）。決定後再於 preview 之外新增變體，不影響本文其他部分。
@@ -330,34 +339,42 @@ LINE bot 維持現狀：聊天室的候選訊息因為 `THUMBNAIL` 是 `null`，
 ```
 production/video/<hash>/original
 production/video/<hash>/jpg240h0000000000.jpeg
-production/video/<hash>/mp4-600w30s.mp4
+production/video/<hash>/sprite180h0000000000.jpeg
 ```
+
+附帶的 `discard.mp4` 在 job 成功後刪除，不留在這個目錄（§7.1）。
 
 AUDIO 沒有變體，`production/audio/<hash>/` 下只有 `original`。
 
 PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6），所以無法沿用 IMAGE 的 `jpg240h`、`webp600w` 這類名稱。media-manager 的 `parseFilename()` 以路徑最後一段作為變體名稱，含副檔名也能正常 `get()` 與 `getFile()`，所以不必改名或搬移檔案，resolver 也不需要對照表。
 
-### 5.5 討論中：整支影片的 spritesheet（2026-11-25）
+### 5.5 整支影片的 spritesheet（2026-11-25 定案）
 
-mrorz 在 PR 討論中提議以下方向，尚未定案（§11 #19）：
+原本的 PREVIEW 是前 30 秒的 H.264 mp4（PoC 已驗證，§4.6）。mrorz 在 PR 討論中提議改為整支影片的 spritesheet，已定案：
 
-- **VIDEO 的 PREVIEW 改為整支影片的 spritesheet。** 從整支影片平均取出多張畫面拼成一張 JPEG，沒有聲音，可以對整支影片一目瞭然。
-- **AUDIO 不放 PREVIEW。** 這點已定案，見 §5.2。
-- **LIFF 改為載入原檔。** LIFF 的使用者已經由 LINE 識別身分。
-
-規格草案，格數與尺寸待設計師確認：
-
-| 變體 | 規格 |
-| --- | --- |
-| THUMBNAIL | 不變，同 §5.1 |
-| PREVIEW | 一張 JPEG spritesheet，`totalCount = 12`、`columnCount = 4`（4 × 3），每格高 180 px，quality 80。不設 `editList`，由 Transcoder 在整支輸出的時間軸上平均取幀 |
+- **VIDEO 的 PREVIEW 改為整支影片的 spritesheet。** 從整支影片平均取出多張畫面拼成一張 JPEG，沒有聲音，可以對整支影片一目瞭然。規格見 §5.1。
+- **AUDIO 不放 PREVIEW。** 見 §5.2。
+- **LIFF 是否改為載入原檔，待 mrorz 決定（§11 #20）。** LIFF 的使用者已經由 LINE 識別身分。
 
 影響：
 
-- **不需要探測片長與音軌。** 不剪輯就不會發生剪輯終點超過片長的失敗。job 只產生 sprite，不宣告音訊串流，所以沒有音軌的影片也不會失敗。前提是 sprite 只填高度即可（§4.6 第 3 點）。
-- **費用依片長計算。** JobConfig 寫明 sprite 的 `startTimeOffset`、`endTimeOffset` 與 `totalCount` 都以輸出的時間軸為準，所以 sprite 要涵蓋整支影片，輸出就必須是整支影片，無法靠剪短影片串流壓低費用。補產約 US$636，每月約 US$10（§8.3）。
-- **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放。若 LIFF 改為載入原檔，rumors-api 的 `attachmentUrl` 要對 LINE bot 的 `appId` 回傳 ORIGINAL（目前只對 `WEBSITE` 回傳）。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，所以 rumors-api 看到的是 LINE bot 的 `appId`。原檔平均約 17 MB，每 1,000 次播放的傳輸費約 US$2。
-- **文章詳情頁的呈現**（spritesheet 的顯示方式、與原檔的切換、無聲的提示、語音訊息未登入時的畫面）由設計師決定（Discord）。
+- **不需要探測片長、音軌與長寬比。** 不剪輯就不會發生剪輯終點超過片長的失敗。job 不宣告音訊串流，沒有音軌的影片也不會失敗。sprite 只填高度即可（§4.6 補測）。原本 §11 #19 的探測問題因此不存在。
+- **費用依片長計算。** sprite 的 `startTimeOffset`、`endTimeOffset` 與 `totalCount` 都以輸出的時間軸為準，所以 sprite 要涵蓋整支影片，附帶的 mp4 就必須是整支影片，無法靠剪短影片串流壓低費用。補產約 US$636，每月約 US$10（§8.3）。
+- **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放。若 LIFF 改為載入原檔，rumors-api 的 `attachmentUrl` 要對 LINE bot 的 `appId` 回傳 ORIGINAL（目前只對 `WEBSITE` 回傳）。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，所以 rumors-api 看到的是 LINE bot 的 `appId`。原檔平均約 17 MB，每 1,000 次播放的傳輸費約 US$2。若不開放，LIFF 改為顯示 spritesheet。
+- **文章詳情頁的呈現**（spritesheet 的顯示方式、與原檔的切換、無聲的提示、語音訊息未登入時的畫面）由設計師決定（§11 #8）。
+
+上線後各處拿到的內容如下。表中只列 API 提供的資料，畫面樣式由前端與設計師決定。
+
+| 情況 | VIDEO | AUDIO |
+| --- | --- | --- |
+| 網站列表頁（登入與否相同） | THUMBNAIL | 聲音圖示（前端） |
+| 網站詳情頁，未登入 | PREVIEW（spritesheet，無聲） | 逐字稿，提示登入後收聽 |
+| 網站詳情頁，已登入 | ORIGINAL，是否同時顯示 spritesheet 由設計師決定 | ORIGINAL |
+| LINE 聊天室候選訊息 | Flex bubble 的 hero 圖為 THUMBNAIL | 不放 hero，只顯示文字（現狀） |
+| LIFF 文章頁，開放 ORIGINAL | 播放原檔 | 播放原檔 |
+| LIFF 文章頁，不開放 ORIGINAL | 顯示 spritesheet | 「Preview not supported yet」（現狀） |
+| LIFF 瀏覽紀錄 | 文字（現狀） | 文字（現狀） |
+| 變體尚未產生或 job 失敗 | THUMBNAIL 與 PREVIEW 皆為 `null`（§10） | 同左 |
 
 ## 6. 存取範圍
 
@@ -417,7 +434,7 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
 - 封鎖可以解除。刪掉檔案後，解除封鎖時要重新產生。
 - 同一個 `attachmentHash` 可能被多篇文章引用。`Article.js` 的程式碼註解寫明，同時建立的兩篇文章可能因 race condition 有相同的 `attachmentHash`（rumors-api `9f1cde8`）。刪除檔案會影響其他仍然正常的文章。
 
-日後若認為 VIDEO 的 30 秒 preview 風險高於 IMAGE，需要在封鎖時立即無法取得，對策是讓 resolver 對 BLOCKED 的文章一律回傳 `null`，而不是刪檔。這個做法以文章為單位判斷，同一個 `attachmentHash` 若被另一篇正常的文章引用，那篇文章仍然會取得該檔案的 URL。
+日後若認為 VIDEO 的 preview 風險高於 IMAGE，需要在封鎖時立即無法取得，對策是讓 resolver 對 BLOCKED 的文章一律回傳 `null`，而不是刪檔。這個做法以文章為單位判斷，同一個 `attachmentHash` 若被另一篇正常的文章引用，那篇文章仍然會取得該檔案的 URL。
 
 ## 7. 流程設計（方案 A）
 
@@ -436,7 +453,26 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
 
 幾個細節：
 
-- **job 設定：** VIDEO 是一個 H.264 視訊串流加一個 AAC 音訊串流，mux 成 mp4，以 `editList` 只取前 30 秒，另加一個 `totalCount = 1`、高 240 的 JPEG sprite。AUDIO 不建立 job（§5.2）。實際欄位與限制見 §4.6。建立 job 前要先探測片長與有無音軌，剪輯終點取 min(30, 片長)，沒有音軌就不宣告音訊串流。探測的做法（在哪裡執行、是否由 media-manager 存下中繼資料）尚未決定（§11 #19）。
+- **job 設定：** 一個 H.264 視訊串流 mux 成 `discard.mp4`，加上兩個 sprite：thumbnail 與 preview。不設 `editList`，不宣告音訊串流，尺寸只填高度，所以建立 job 前不需要探測影片（§4.6 補測）。AUDIO 不建立 job（§5.2）。
+
+  ```json
+  {
+    "elementaryStreams": [
+      {"key": "v", "videoStream": {"h264": {"heightPixels": 360, "bitrateBps": 400000, "frameRate": 24, "profile": "main"}}}
+    ],
+    "muxStreams": [
+      {"key": "discard", "container": "mp4", "elementaryStreams": ["v"]}
+    ],
+    "spriteSheets": [
+      {"filePrefix": "jpg240h", "format": "jpeg", "spriteHeightPixels": 240, "quality": 80,
+       "totalCount": 1, "startTimeOffset": "1s", "endTimeOffset": "2s"},
+      {"filePrefix": "sprite180h", "format": "jpeg", "spriteHeightPixels": 180, "quality": 80,
+       "columnCount": 4, "rowCount": 3, "totalCount": 12}
+    ]
+  }
+  ```
+
+- **刪除附帶的 mp4：** ensure-variants script 讀到 job 成功時，刪除 `discard.mp4`（§9.1）。新上傳的影片由每日排程處理，所以這支檔案最多留一天。它不在 resolver 查詢的變體名稱中，留著也不會被回傳，只多占儲存空間。
 - **Transcoder 直接讀寫 `gs://`，不經過我們的機器。** 方案 C 要處理的記憶體、暫存檔與逾時問題在這裡都不存在。Transcoder 的 service agent 預設就能讀寫同 project 的 bucket（§11 #1）。
 - **在 `move` 完成後才建立 job。** media-manager 先把檔案寫在 `temp/`，`move` 後才在正式路徑出現，job 的輸入必須是正式路徑。
 
@@ -481,8 +517,8 @@ PoC 未達標時，產生端換成 Cloud Run 上的 ffmpeg，其他部分（變�
 | --- | --- | --- |
 | H1 | 既有 VIDEO 21,598、AUDIO 324 | §2.5 |
 | H2 | 每月新增約 330 支 VIDEO、16 個 AUDIO（取近 365 天的平均，偏保守） | §2.5 |
-| H3 | VIDEO 平均長度 117 秒（約 1.96 分鐘）。剪取 30 秒時只影響方案 B 的儲存費；改為整支影片的 spritesheet 時也影響方案 A 的轉檔費（§8.3） | 隨機抽樣 300 支實測（§2.5）。方案 B 的表格仍以 1／3／5 分鐘三種情境表示 |
-| H4 | VIDEO preview 約 2.5 MB、thumbnail 約 15 KB（取上限）。AUDIO 不產生變體 | PoC 實測（§4.6） |
+| H3 | VIDEO 平均長度 117 秒（約 1.96 分鐘）。方案 A 依整支影片計費（§5.5），方案 B 的儲存費也依片長計算 | 隨機抽樣 300 支實測（§2.5）。方案 B 的表格仍以 1／3／5 分鐘三種情境表示 |
+| H4 | VIDEO preview（spritesheet）約 150 KB、thumbnail 約 15 KB（取上限）。AUDIO 不產生變體 | thumbnail 為 PoC 實測。spritesheet 只測了一支直式影片（51 KB），橫式的 sheet 較寬，以 150 KB 估計（§4.6） |
 | H5 | 方案 C 每支處理 30／60／180 秒，2 vCPU、2 GiB | 假設，待 PoC 驗證 |
 | H6 | 傳輸以 US$0.12 / GiB 估算 | 官方 Premium Tier 網際網路傳出，到亞洲（韓國與印尼除外），1 GiB 到 1,024 GiB 區間 |
 | H7 | 實際請求量（列表曝光、preview 播放次數） | **查不到，待確認**。以單位成本表示，不假設總量 |
@@ -510,17 +546,16 @@ Cloud Run 這裡取依請求計費的單價（比 Job 與依實例計費的 US$0
 
 | 方案 | 計算 | 金額 |
 | --- | --- | --- |
-| A：Transcoder | 21,598 × 0.5 分鐘 × US$0.015 = US$161.99 | **約 US$162**（sprite 若另計費則更高，待確認）。短於 30 秒的影片計費較少，所以是上限 |
+| A：Transcoder（整支影片的 spritesheet） | 21,663 × 1.96 分鐘 × US$0.015。AUDIO 不產生 | **約 US$636**（以抽樣平均的 95% 信賴區間計算為 US$587 到 687）。sprite 若另計費則更高，待確認 |
 | B：Cloudflare Stream | 無轉檔費（ingest 與 encoding 免費）。儲存費見下 | 儲存費另計 |
 | C：Cloud Run | 每支成本 = 秒數 × (2 × 0.000024 + 2 × 0.0000025) = 秒數 × US$0.000053。21,598 支 | 30 秒 US$34；60 秒 US$69；180 秒 US$206。未扣免費額度約 US$5.2 |
-| A，整支影片的 spritesheet（§5.5） | 21,663 × 1.96 分鐘 × US$0.015。AUDIO 不產生 | **約 US$636**（以抽樣平均的 95% 信賴區間計算為 US$587 到 687）。sprite 若另計費則更高 |
+| 參考：A，前 30 秒 mp4（已不採用，§5.5） | 21,598 × 0.5 分鐘 × US$0.015 | 約 US$162 |
 
 **每月新增（約 330 VIDEO）：**
 
 | 方案 | 金額 |
 | --- | --- |
-| A | 330 × US$0.0075 = **約 US$2.5** |
-| A，整支影片的 spritesheet（§5.5） | 330 × 1.96 分鐘 × US$0.015 = **約 US$10** |
+| A | 330 × 1.96 分鐘 × US$0.015 = **約 US$10** |
 | C | 330 × 每支成本 = 30／60／180 秒情境分別約 **US$0.52／1.0／3.1** |
 
 ### 8.4 方案 B 的儲存費
@@ -539,18 +574,19 @@ Cloud Run 這裡取依請求計費的單價（比 Job 與依實例計費的 US$0
 
 | 項目 | 計算 | 金額 |
 | --- | --- | --- |
-| GCS 儲存（thumbnail 加 preview） | 21,598 支 VIDEO × 2.5 MB ≈ 50 GiB × US$0.02 | **約 US$1 每月** |
-| GCS 寫入操作 | 2 個物件 × 21,598 = 43,196 次 Class A × US$0.005 / 1,000 | **約 US$0.22（一次性）** |
-| 傳輸：每 1,000 次 preview 播放 | 1,000 × 2.5 MB ≈ 2.3 GiB × US$0.12 | **約 US$0.28** |
+| GCS 儲存（thumbnail 加 preview） | 21,663 支 VIDEO × 165 KB ≈ 3.4 GiB × US$0.02 | **約 US$0.07 每月** |
+| GCS 寫入操作 | 3 個物件（含附帶的 mp4）× 21,663 = 64,989 次 Class A × US$0.005 / 1,000。刪除不收費 | **約 US$0.32（一次性）** |
+| 傳輸：每 1,000 次 preview 載入 | 1,000 × 150 KB ≈ 0.14 GiB × US$0.12 | **約 US$0.02** |
+| 傳輸：LIFF 若改載原檔，每 1,000 次播放 | 1,000 × 17 MB ≈ 16 GiB × US$0.12 | **約 US$2**（§5.5） |
 | 傳輸：每 1,000 次 thumbnail 載入 | 1,000 × 15 KB ≈ 0.014 GiB × US$0.12 | **約 US$0.002** |
 
-signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響，所以以上是偏高的估計。即使每月有 10 萬次 preview 播放，傳輸費也只有約 US$28。實際請求量待確認（H7）。
+signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響，所以以上是偏高的估計。即使每月有 10 萬次 preview 載入，傳輸費也只有約 US$2。實際請求量待確認（H7）。
 
 ### 8.6 總結
 
 | 方案 | 補產（一次性） | 每月固定成本 | 備註 |
 | --- | --- | --- | --- |
-| A | 約 US$163 | 約 US$3.5（轉檔 2.5 加儲存 1） | sprite 是否計費待確認 |
+| A | 約 US$636 | 約 US$10（儲存費可忽略） | sprite 是否計費待確認。LIFF 若改載原檔，另計傳輸費 |
 | B | 0 | US$110 到 540 加播放費 | 持續增加 |
 | C | US$34 到 206 | 約 US$1.6 到 4.3（轉檔 0.55 到 3.3 加儲存 1） | 處理時間待實測。未計入 Eventarc、Pub/Sub、Artifact Registry 的費用，量級預期很小，待確認 |
 
@@ -562,7 +598,7 @@ signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響�
 
 1. 以 scroll 走訪 `articles` 中 `articleType` 為 VIDEO、`status` 為 `NORMAL` 的文件。AUDIO 沒有變體，不需要走訪（§5.2）。BLOCKED 的文章不補產，沒有變體時 resolver 回傳 `null`，維持現狀（§6.5）。
 2. 對每個 `attachmentHash` 呼叫 `mediaManager.get()`，檢查缺少哪些變體。
-3. 讀取該項目的 job 紀錄（§7.2），依 §7.3 的規則更新狀態。執行中或已標記失敗的項目略過。
+3. 讀取該項目的 job 紀錄（§7.2），依 §7.3 的規則更新狀態。執行中或已標記失敗的項目略過。讀到 job 成功時，刪除附帶的 `discard.mp4`（§7.1）。
 4. 對其餘缺少變體的項目建立 Transcoder job，並寫入 job 紀錄。
 5. 輸出結果 JSONL（新建、略過、成功、失敗），讓失敗項目可以只重跑那一批。
 
@@ -598,9 +634,10 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 1. **部署 rumors-api，開關關閉。** 內容包括變體常數、存在檢查與開關（§10）。對外行為不變。
 2. **開始產生變體。** 啟用觸發方式（§4.5），並以 `--limit 50` 跑 script 驗證設定與輸出（§9.2）。
-3. **在 staging 開啟開關。** 以 LINE bot 與網站的 staging 確認聊天室 Flex Message、LIFF 與網站列表的呈現，包含直式影片、變體尚未產生的文章，以及 AUDIO 維持現狀。
-4. **跑完整補產**，完成後依 §9.3 驗收。補產期間新上傳的檔案照常由觸發方式處理。
-5. **在 production 開啟開關。** 此時既有檔案都已有變體，使用者不會看到部分文章有縮圖、部分沒有的過渡狀態。
+3. **部署 client 的修改。** LIFF 文章頁不再以 `<video>` 播放 VIDEO 的 PREVIEW，改為顯示 spritesheet 或播放原檔（§5.5、§11 #20）。網站加上 spritesheet 的呈現。這一步必須在 production 開啟開關前完成，否則 LIFF 會把 JPEG 放進 `<video>`。
+4. **在 staging 開啟開關。** 以 LINE bot 與網站的 staging 確認聊天室 Flex Message、LIFF 與網站列表的呈現，包含直式影片、變體尚未產生的文章，以及 AUDIO 維持現狀。
+5. **跑完整補產**，完成後依 §9.3 驗收。補產期間新上傳的檔案照常由觸發方式處理。
+6. **在 production 開啟開關。** 此時既有檔案都已有變體，使用者不會看到部分文章有縮圖、部分沒有的過渡狀態。
 
 存在檢查讓補產完成前就開啟開關也是安全的（沒有變體的文章回傳 `null`，維持現狀）。第一版選擇等補產完成，代價是功能晚幾個小時上線（§9.2 的估算約 4 小時）。
 
@@ -616,9 +653,9 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 | 檔案 | 變更 |
 | --- | --- |
-| `src/util/mediaManager.js` | 新增常數 `VIDEO_THUMBNAIL`、`VIDEO_PREVIEW`，值為 §5.4 的變體名稱（Transcoder 的輸出檔名）。AUDIO 沒有變體 |
+| `src/util/mediaManager.js` | 新增常數 `VIDEO_THUMBNAIL`（`jpg240h0000000000.jpeg`）、`VIDEO_PREVIEW`（`sprite180h0000000000.jpeg`），值為 §5.4 的變體名稱（Transcoder 的輸出檔名）。AUDIO 沒有變體 |
 | `src/graphql/util.js` 的 `onUploadStop` | VIDEO 上傳完成後呼叫 `createJob`，失敗只寫 log，不影響上傳結果。新增 `@google-cloud/video-transcoder` 依賴 |
-| `src/graphql/models/Article.js` | `attachmentUrl` 改以 `${articleType}_${variant}` 查表（如同 #334）。`PREVIEW` 與 `THUMBNAIL` 的 GraphQL 描述改成涵蓋 VIDEO，並註明 AUDIO 回傳 `null` |
+| `src/graphql/models/Article.js` | `attachmentUrl` 改以 `${articleType}_${variant}` 查表（如同 #334）。`PREVIEW` 與 `THUMBNAIL` 的 GraphQL 描述改成涵蓋 VIDEO，註明 VIDEO 的 PREVIEW 是 JPEG spritesheet（4 × 3），AUDIO 回傳 `null`。若決定開放 LINE bot 取得 ORIGINAL（§11 #20），一併放寬 `appId` 的條件 |
 | 同上 | **只在變體檔案存在時才回傳 URL，否則回傳 `null`。** resolver 目前只從 context 取 `user`，要多取 `loaders`。 目前 resolver 不檢查檔案是否存在。VIDEO 的變體會晚於 original 才出現，簽出不存在的 URL 會得到 404 |
 | `src/graphql/dataLoaders/`（新增 factory，並在 `index.ts` 註冊） | 檢查檔案存在的方式：用 DataLoader 批次，key 為 `attachmentHash + variant`，只在單一 request 內去重。rumors-api 的 DataLoader 本來就是每個 request 新建一份（`src/contextFactory.ts`），所以不另做跨 request 的快取，狀態仍以 GCS 為準。GCS 的 metadata 讀取是 Class B 操作，US$0.0004 / 1,000 次。**這項是必要的。** 網站可以用 `<img onerror>` 退回 placeholder，但 LINE bot 的 Flex Message 沒有這種機制，URL 指向不存在的檔案時聊天室會出現破圖（§2.6）。壞檔永遠不會有變體，所以這不只是產生期間的短暫問題 |
 | 同上 | 新增開關 `VIDEO_VARIANTS_ENABLED`，預設關閉。關閉時 VIDEO 的 `THUMBNAIL`、`PREVIEW` 回傳 `null`（§9.5）。同時加進 `.env.sample` |
@@ -639,13 +676,13 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 1 | **GCP 權限：** 啟用 Transcoder API、建立 job 的 IAM 角色、Transcoder service agent 對 bucket 的讀寫權限 | 方案 A 的前提。**已完成（2026-11-21）：** Transcoder API 已啟用，PoC 用 service account 有 `roles/transcoder.admin` 與 bucket 的 `roles/storage.objectViewer`。service agent 預設就能讀寫同 project 的 bucket。觸發方式不用 Eventarc（#16），所以不需要其他權限 | mrorz | 否 |
 | 2 | bucket `cofacts-media-collection` 是否公開可讀 | **已查證：** 匿名請求一律 403（2026-11-13），且已啟用 uniform bucket-level access，IAM 中沒有 allUsers 與 allAuthenticatedUsers（2026-11-20）。R2 成立（§6.3） | | 否 |
 | 3 | 是否核定「在 Cloud Run 上跑 ffmpeg」 | 只在改採方案 C 時需要。合約只排除 API server 內轉檔，沒有明文允許 Cloud Run | Johnson | 否 |
-| 4 | PoC 結果。**大部分已完成（§4.6）：** 單張 JPEG 縮圖、純音訊輸入、37 支影片與 5 支音訊的成功率、處理時間與黑畫面比例都已驗證。**尚未確認：** sprite 是否計費、job 狀態保留多久、損毀檔案行為、超過 40 個並發的配額 | 決定方案 A 能否採用（§4.5 驗收線），以及 §9 的時間 | 方案 A 的 PoC | 否，但 sprite 計費要在實作前確認 |
+| 4 | PoC 結果。**大部分已完成（§4.6）：** 單張 JPEG 縮圖、純音訊輸入、37 支影片與 5 支音訊的成功率、處理時間與黑畫面比例都已驗證。spritesheet 只填高度可行（2026-11-27 補測）。**尚未確認：** sprite 是否計費（看 2026-11-21 起的帳單）、job 狀態保留多久、損毀檔案行為、超過 40 個並發的配額 | 決定方案 A 能否採用（§4.5 驗收線），以及 §9 的時間 | 方案 A 的 PoC | 否，但 sprite 計費要在實作前確認 |
 | 5 | bucket 所在的 region | **已查證：** asia-east1。Transcoder job 也建在 asia-east1，沒有跨區傳輸（§4.6） | | 否 |
 | 6 | 既有 VIDEO 與 AUDIO 的平均長度與 `original` 總容量（`gcloud storage du`） | **VIDEO 已量測（2026-11-26）：** 平均 117 秒，中位數 89 秒（§2.5）。AUDIO 不產生變體（§5.2），不需要量測。PoC 顯示方案 A 的 job 處理時間與片長沒有明顯關係（§4.6） | 有 GCP 權限的人 | 否 |
 | 7 | 實際流量：列表頁曝光、訊息頁 preview 播放次數 | H7。目前只有單位成本 | GA4 或日誌的管理者 | 否 |
-| 8 | Penpot 沒有影片與聲音的專屬設計：播放控制、時長標示、聲音（波形或圖示）、preview 是否自動播放與靜音、載入中 placeholder、列表卡是否要動態效果 | §5 的規格是依通用圖片位置推出的建議 | 設計師（Penpot 檔案維護者） | 否，但影響 AUDIO 規格 |
+| 8 | Penpot 沒有影片與聲音的專屬設計：spritesheet 的格數、每格尺寸與詳情頁的呈現（含與原檔的切換、無聲的提示）、時長標示、聲音圖示、載入中 placeholder、列表卡是否要動態效果 | §5.1 的 4 × 3、每格高 180 是暫定值，會寫進 job 設定 | 設計師（Penpot 檔案維護者） | 是，job 設定要在補產前定案 |
 | 9 | LINE bot 與其他非 WEBSITE client 取得 thumbnail 與 preview 是否合適 | **已釐清：** #326 原文即要求 thumbnail 給 LINE bot 列表，LINE bot 也已在查詢這兩個變體（§2.6、§2.7） | | 否 |
-| 10 | AV1 vs H.264 | **已決定用 H.264**：LIFF 在 LINE 內建瀏覽器以 `<video>` 播放 preview（§5.1）。#334 用 AV1 的理由與 CPU 量測數據沒有留下 | | 否 |
+| 10 | AV1 vs H.264 | **不再適用：** PREVIEW 改為 JPEG（§5.5）。附帶的 `discard.mp4` 用 H.264，job 成功後刪除（§7.1） | | 否 |
 | 11 | `ListArticles` 的 `totalCount` 是否包含已封鎖的文章 | **已釐清：** 不含。文章沒有刪除狀態，BLOCKED 的 VIDEO 與 AUDIO 目前是 0 篇，§2.5 的數字沒有低估 | | 否 |
 | 12 | 若改採方案 C：ffmpeg 在 Cloud Run 的處理時間、記憶體、輸出大小；Eventarc 路徑比對與重試行為 | 方案 C 的可行性（§7.5 驗收線）與 §8 的數字 | 方案 C 的 PoC | 否 |
 | 13 | 方案 B 的 token 能否限縮成只能存取 thumbnail、是否支援純音訊、靜態縮圖是否計費 | 方案 B 的存取控制與成本 | 實作者（Cloudflare 文件或試用帳號） | 否 |
@@ -654,16 +691,18 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 16 | 觸發方式：rumors-api 直接呼叫 `createJob`，或 Eventarc 加函式 | **已決定：** rumors-api 在上傳完成後直接呼叫 `createJob`，漏掉的由 ensure-variants script 補上（§4.5） | | 否 |
 | 17 | 封鎖的文章是否仍能經由 API 查到 `attachmentUrl`；VIDEO preview 是否需要比 IMAGE 更嚴的下架處理 | **已釐清：** 查得到，與 IMAGE 現況相同，§6.5 沿用 IMAGE 的做法。BLOCKED 的文章不補產 | | 否 |
 | 18 | 補產範圍：只補有對應文章的檔案，或 bucket 裡所有 `original`。GCS 原檔數約為文章數的 2 到 4 倍（§2.5） | **已決定（2026-11-24）：** 只補有對應文章的檔案，約 2.2 萬個，VIDEO 約 US$162。多出來的原檔是查詢時存下的上傳（§2.5） | | 否 |
-| 19 | 建立 job 前如何取得片長與有無音軌 | PoC 發現剪輯終點超過片長，或沒有音軌卻宣告音訊串流時，job 會失敗（§4.6）。rumors-api 目前沒有 ffmpeg 或 ffprobe（§2.2）。AUDIO 不建立 job（§5.2），所以這題只涉及 VIDEO。**討論中（2026-11-25）：** VIDEO 的 PREVIEW 改為整支影片的 spritesheet（§5.5）。這個方向不剪輯、不宣告音訊串流，所以不需要探測。尚待確認：方向本身、sprite 只填高度是否可行（§4.6 第 3 點）、sprite 是否另外計費（#4）、是否讓 LINE bot 取得 ORIGINAL，以及詳情頁的呈現（設計師）。若不採用這個方向，探測的做法有三種：在 rumors-api 以 JS 函式庫解析中繼資料；不探測，job 失敗後依錯誤調整設定重送（錯誤訊息不是正式介面，無法解析時退回不剪輯、不含音訊串流再送一次）；在 API server 之外執行 ffprobe | mrorz、設計師 | 是 |
+| 19 | 建立 job 前如何取得片長與有無音軌 | **已解決：** PoC 發現剪輯終點超過片長，或沒有音軌卻宣告音訊串流時，job 會失敗（§4.6）。改為整支影片的 spritesheet 後（§5.5），job 不剪輯、不宣告音訊串流，sprite 也只填高度（2026-11-27 補測），所以不需要探測 | | 否 |
+| 20 | 是否讓 LINE bot 取得 ORIGINAL | PREVIEW 改為 JPEG 後，LIFF 文章頁無法再以 `<video>` 播放。開放時 LIFF 改播原檔，rumors-api 放寬 `appId` 的條件，每 1,000 次播放約 US$2 傳輸費。不開放時 LIFF 改為顯示 spritesheet（§5.5） | mrorz | 是，決定 LIFF 的改法 |
 
 **已辨識的風險：**
 
 - **處理時間或配額不足：** 補產時間會拉長（§9.2）。對策是批次模式分批送出，必要時申請提高配額。
 - **壞檔：** LINE 與使用者上傳的影片格式不一。對策是 job 失敗標記與告警（§7.3）。
-- **補產的花費：** Transcoder 依輸出分鐘計費，總額上限約 US$163 加上 sprite 費用（§8.3），沒有執行個體數量失控的問題。仍先用 `--limit 50` 驗證設定（§9.2）。
+- **補產的花費：** Transcoder 依輸出分鐘計費，總額約 US$636 加上 sprite 費用（§8.3），沒有執行個體數量失控的問題。片長分布有長尾，實際金額以抽樣的信賴區間 US$587 到 687 為準。仍先用 `--limit 50` 驗證設定（§9.2）。
 - **黑畫面縮圖：** 固定時間點取幀可能取到片頭黑畫面。PoC 抽查沒有黑畫面（§4.6）。補產時仍抽樣統計比例，必要時調整取幀時間點。
+- **LIFF 播放 JPEG：** production 開啟開關時，若 LIFF 尚未修改，`<video>` 會收到 JPEG 而無法播放。對策是 §9.5 第 3 步先部署 client。
 - **LINE bot 出現破圖：** resolver 若回傳不存在的檔案，Flex Message 無法退回預設圖。對策是 §10 的存在檢查。
-- **公開預覽的內容風險：** 未登入者與搜尋引擎都能取得 thumbnail 與 preview。30 秒的 preview 對多數短片而言接近全片，可能包含不當內容（§2.7 nonumpa 的顧慮）。IMAGE 的 thumbnail 與 preview 已有同樣情況，本文沿用現行做法，是否需要額外對策待決定。文章封鎖後的處理見 §6.5。
+- **公開預覽的內容風險：** 未登入者與搜尋引擎都能取得 thumbnail 與 preview。整支影片的 spritesheet 涵蓋全片畫面，可能包含不當內容（§2.7 nonumpa 的顧慮）。IMAGE 的 thumbnail 與 preview 已有同樣情況，本文沿用現行做法，是否需要額外對策待決定。文章封鎖後的處理見 §6.5。
 
 ## 12. 參考資料
 
