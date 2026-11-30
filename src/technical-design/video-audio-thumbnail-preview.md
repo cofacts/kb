@@ -33,7 +33,9 @@ timestamp: "2026-11-29T20:00:00+08:00"
 
 **不在範圍：** 網站前端 UI、LINE bot 的程式修改、影片逐字稿與內容分析。
 
-**受影響的 client：** LINE bot。它已經會查詢 VIDEO 與 AUDIO 的 `THUMBNAIL` 與 `PREVIEW`，rumors-api 一開始回傳 URL，聊天室與 LIFF 的呈現就會跟著改變（§2.6）。因此本文的規格必須同時符合 LINE 的限制。聊天室不用改程式。LIFF 文章頁目前用 `<video>` 播放 PREVIEW，PREVIEW 改為 JPEG 後必須修改，而且要在 production 開啟開關前上線（§5.5、§9.5）。
+**受影響的 client：** LINE bot 與 rumors-site。LINE bot 已經會查詢 VIDEO 與 AUDIO 的 `THUMBNAIL` 與 `PREVIEW`，rumors-api 一開始回傳 URL，聊天室與 LIFF 的呈現就會跟著改變（§2.6）。因此本文的規格必須同時符合 LINE 的限制。聊天室不用改程式。LIFF 文章頁目前用 `<video>` 播放 PREVIEW，PREVIEW 改為 JPEG 後必須修改，而且要在 production 開啟開關前上線（§5.5、§9.5）。
+
+rumors-site（cofacts.tw）的列表與回應頁把 VIDEO 的 `THUMBNAIL` 放進 `<video>`，THUMBNAIL 改為 JPEG 後也必須修改（§2.8）。cofacts.ai 依 [Phase 3 網站遷移](cofacts.ai/Phase%203%20網站遷移與前端架構.md) §2.6 的 Strangler Fig 策略一頁一頁取代 rumors-site，rumors-site 要到 Track 6 全面切換才退場，所以 production 開啟開關時 rumors-site 仍在服務。
 
 ## 2. 現況（已查證）
 
@@ -159,6 +161,27 @@ LINE bot 不是 `WEBSITE` client，所以 LIFF 文章頁目前拿不到 original
 - mrorz 在 2024-03-11 的留言：「ffmpeg is quite CPU intensive. New proposal is to use Transcoding API + Google cloud function that listens on GCS change.」也就是方案 A 搭配 GCS 事件觸發（§4.1）。
 - 2024-03-04 會議記錄（[20240304](../meetings/2024/20240304.md)）討論過 Cloudflare Stream 與 Transcoder 兩條路線，也記下 nonumpa 的顧慮：色情影片在未登入時看不到，但預覽圖被 Google 抓到的機率更大。
 - 2022-06-29 會議記錄（[20220629](../meetings/2022/20220629.md)）說明 original 只給登入者的原因之一是 GCS 對外傳輸費用。
+
+### 2.8 rumors-site 的現況
+
+程式碼：[cofacts/rumors-site](https://github.com/cofacts/rumors-site) master `c329f9f`（2026-11-30 讀取）。
+
+依 §2.1 的 resolver，VIDEO 與 AUDIO 的 `THUMBNAIL` 與 `PREVIEW` 都會落到 `original`。所以登入的網站使用者（`appId === 'WEBSITE'`）不論查哪個變體都拿到原檔，其他人都拿到 `null`。
+
+| 位置 | 查詢的變體 | 有 URL 時（目前只有登入者） | 沒有 URL 時 |
+| --- | --- | --- | --- |
+| `components/Thumbnail.tsx` | `THUMBNAIL` | VIDEO 用 `<video autoPlay playsInline loop muted>`，等於在列表自動播放整支原檔。AUDIO 用 `<audio controls>` | 「A video (Preview not supported yet)」、「An audio (Preview not supported yet)」 |
+| `pages/article/[id].js` 的主文 | VIDEO 與 AUDIO 只用 `ORIGINAL` | `<video controls>`、`<audio controls>` | 「Log in to view video content」、「Log in to view audio content」 |
+| `components/NewReplySection/Mobile.js` | VIDEO 與 AUDIO 只用 `ORIGINAL` | 同上 | 不顯示 |
+
+`Thumbnail.tsx` 用在 9 個地方：`ListPageDisplays/ArticleCard.js`（`/articles` 等列表）、`ListPageDisplays/ReplySearchItem.js`、`RelatedReplies.js`、`CooccurrenceSection/CooccurrenceSection.tsx`、`ProfilePage/CommentTab.js`、`ProfilePage/RepliedArticleTab.js`、`pages/article/[id].js` 側欄的相似訊息、`pages/replies.js`、`pages/reply/[id].js`。
+
+這代表兩件事：
+
+1. VIDEO 的 `THUMBNAIL` 改為 JPEG 後，上述 9 處的 `<video>` 都無法播放。`Thumbnail.tsx` 的 VIDEO 要改用 `<img>`，在開啟開關前上線（§9.5）。這段 `<video>` 的寫法來自 2022-10 的 commit `7e1f4b2`（「implement and apply thumbnail and larger previews」），當時就預期 VIDEO 的 THUMBNAIL 是影片檔。
+2. AUDIO 的 `THUMBNAIL` 一律回傳 `null`（§5.2），登入者在列表上原本可以直接播放的 `<audio>` 會變成「Preview not supported yet」。`Thumbnail.tsx` 的 AUDIO 改為顯示聲音圖示。要聽原檔就進詳情頁，詳情頁只用 `ORIGINAL`，不受影響。
+
+cofacts.ai 的對應元件已依本文設計：列表卡（cofacts/ai#207）以 `<img>` 顯示 THUMBNAIL，在 #326 完成前刻意不傳 VIDEO 的 THUMBNAIL。詳情頁（cofacts/ai#203）對 VIDEO 與 AUDIO 只用 `ORIGINAL`，未登入時提示登入。兩者都尚未合併。
 
 ## 3. 需求整理
 
@@ -367,8 +390,8 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 
 | 情況 | VIDEO | AUDIO |
 | --- | --- | --- |
-| 網站列表頁（登入與否相同） | THUMBNAIL | 聲音圖示（前端） |
-| 網站詳情頁，未登入 | PREVIEW（spritesheet，無聲） | 逐字稿，提示登入後收聽 |
+| 網站列表頁（登入與否相同；rumors-site 的 `Thumbnail.tsx` 與 cofacts.ai 的列表卡） | THUMBNAIL，以 `<img>` 顯示 | 聲音圖示（前端） |
+| 網站詳情頁，未登入 | PREVIEW（spritesheet，無聲）。rumors-site 不改詳情頁，維持提示登入 | 逐字稿，提示登入後收聽 |
 | 網站詳情頁，已登入 | ORIGINAL，是否同時顯示 spritesheet 由設計師決定 | ORIGINAL |
 | LINE 聊天室候選訊息 | Flex bubble 的 hero 圖為 THUMBNAIL | 不放 hero，只顯示文字（現狀） |
 | LIFF 文章頁，開放 ORIGINAL | 播放原檔 | 播放原檔 |
@@ -634,7 +657,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 1. **部署 rumors-api，開關關閉。** 內容包括變體常數、存在檢查與開關（§10）。對外行為不變。
 2. **開始產生變體。** 啟用觸發方式（§4.5），並以 `--limit 50` 跑 script 驗證設定與輸出（§9.2）。
-3. **部署 client 的修改。** LIFF 文章頁不再以 `<video>` 播放 VIDEO 的 PREVIEW，改為顯示 spritesheet 或播放原檔（§5.5、§11 #20）。網站加上 spritesheet 的呈現。這一步必須在 production 開啟開關前完成，否則 LIFF 會把 JPEG 放進 `<video>`。
+3. **部署 client 的修改。** LIFF 文章頁不再以 `<video>` 播放 VIDEO 的 PREVIEW，改為顯示 spritesheet 或播放原檔（§5.5、§11 #20）。rumors-site 的 `Thumbnail.tsx` 把 VIDEO 改為 `<img>`、AUDIO 改為圖示（§2.8）。cofacts.ai 的詳情頁加上 spritesheet 的呈現。這一步必須在 production 開啟開關前完成，否則 LIFF 與 rumors-site 會把 JPEG 放進 `<video>`。
 4. **在 staging 開啟開關。** 以 LINE bot 與網站的 staging 確認聊天室 Flex Message、LIFF 與網站列表的呈現，包含直式影片、變體尚未產生的文章，以及 AUDIO 維持現狀。
 5. **跑完整補產**，完成後依 §9.3 驗收。補產期間新上傳的檔案照常由觸發方式處理。
 6. **在 production 開啟開關。** 此時既有檔案都已有變體，使用者不會看到部分文章有縮圖、部分沒有的過渡狀態。
@@ -700,7 +723,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 - **壞檔：** LINE 與使用者上傳的影片格式不一。對策是 job 失敗標記與告警（§7.3）。
 - **補產的花費：** Transcoder 依輸出分鐘計費，總額約 US$636 加上 sprite 費用（§8.3），沒有執行個體數量失控的問題。片長分布有長尾，實際金額以抽樣的信賴區間 US$587 到 687 為準。仍先用 `--limit 50` 驗證設定（§9.2）。
 - **黑畫面縮圖：** 固定時間點取幀可能取到片頭黑畫面。PoC 抽查沒有黑畫面（§4.6）。補產時仍抽樣統計比例，必要時調整取幀時間點。
-- **LIFF 播放 JPEG：** production 開啟開關時，若 LIFF 尚未修改，`<video>` 會收到 JPEG 而無法播放。對策是 §9.5 第 3 步先部署 client。
+- **client 把 JPEG 放進 `<video>`：** production 開啟開關時，若 LIFF 或 rumors-site 的 `Thumbnail.tsx` 尚未修改，`<video>` 會收到 JPEG 而無法播放。對策是 §9.5 第 3 步先部署 client。
 - **LINE bot 出現破圖：** resolver 若回傳不存在的檔案，Flex Message 無法退回預設圖。對策是 §10 的存在檢查。
 - **公開預覽的內容風險：** 未登入者與搜尋引擎都能取得 thumbnail 與 preview。整支影片的 spritesheet 涵蓋全片畫面，可能包含不當內容（§2.7 nonumpa 的顧慮）。IMAGE 的 thumbnail 與 preview 已有同樣情況，本文沿用現行做法，是否需要額外對策待決定。文章封鎖後的處理見 §6.5。
 
@@ -716,6 +739,8 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 - [cofacts/ai#183](https://github.com/cofacts/ai/issues/183)（Phase 3 / Track 1 列表、篩選與搜尋）
 - [Cofacts.ai (nDX) project](https://github.com/orgs/cofacts/projects/12)
 - [rumors-line-bot](https://github.com/cofacts/rumors-line-bot)：`src/webhook/handlers/utils.ts`、`src/liff/pages/Article.svelte`、`src/liff/components/ArticleCard.svelte`、`src/liff/components/ViewedArticle.svelte`
+- [rumors-site](https://github.com/cofacts/rumors-site)：`components/Thumbnail.tsx`、`pages/article/[id].js`、`components/NewReplySection/Mobile.js`
+- [Phase 3 網站遷移與前端架構](cofacts.ai/Phase%203%20網站遷移與前端架構.md)（§2.6 切換策略、§8.2 順序）
 - 會議記錄：[20220629](../meetings/2022/20220629.md)（GCS 圖片對外）、[20240304](../meetings/2024/20240304.md)（Thumbnails for video and audio）
 
 **官方文件與定價（2026-11-10 查詢）：**
