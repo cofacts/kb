@@ -386,18 +386,23 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 - **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放。若 LIFF 改為載入原檔，rumors-api 的 `attachmentUrl` 要對 LINE bot 的 `appId` 回傳 ORIGINAL（目前只對 `WEBSITE` 回傳）。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，所以 rumors-api 看到的是 LINE bot 的 `appId`。原檔平均約 17 MB，每 1,000 次播放的傳輸費約 US$2。若不開放，LIFF 改為顯示 spritesheet。
 - **文章詳情頁的呈現**（spritesheet 的顯示方式、與原檔的切換、無聲的提示、語音訊息未登入時的畫面）由設計師決定（§11 #8）。
 
-上線後各處拿到的內容如下。表中只列 API 提供的資料，畫面樣式由前端與設計師決定。
+各處在實作前後的行為如下。「現在」依 §2.6 與 §2.8 讀到的程式碼，「（現狀）」表示不變，畫面樣式由前端與設計師決定。
 
-| 情況 | VIDEO | AUDIO |
-| --- | --- | --- |
-| 網站列表頁（登入與否相同；rumors-site 的 `Thumbnail.tsx` 與 cofacts.ai 的列表卡） | THUMBNAIL，以 `<img>` 顯示 | 聲音圖示（前端） |
-| 網站詳情頁，未登入 | PREVIEW（spritesheet，無聲）。rumors-site 不改詳情頁，維持提示登入 | 逐字稿，提示登入後收聽 |
-| 網站詳情頁，已登入 | ORIGINAL，是否同時顯示 spritesheet 由設計師決定 | ORIGINAL |
-| LINE 聊天室候選訊息 | Flex bubble 的 hero 圖為 THUMBNAIL | 不放 hero，只顯示文字（現狀） |
-| LIFF 文章頁，開放 ORIGINAL | 播放原檔 | 播放原檔 |
-| LIFF 文章頁，不開放 ORIGINAL | 顯示 spritesheet | 「Preview not supported yet」（現狀） |
-| LIFF 瀏覽紀錄 | 文字（現狀） | 文字（現狀） |
-| 變體尚未產生或 job 失敗 | THUMBNAIL 與 PREVIEW 皆為 `null`（§10） | 同左 |
+| 位置 | 使用者 | VIDEO 現在 | VIDEO 之後 | AUDIO 現在 | AUDIO 之後 | 要改程式 |
+| --- | --- | --- | --- | --- | --- | --- |
+| rumors-site 列表等 9 處（`Thumbnail.tsx`，§2.8） | 未登入 | 「Preview not supported yet」 | THUMBNAIL 縮圖 | 「Preview not supported yet」 | 聲音圖示 | 是：VIDEO 改 `<img>`，AUDIO 改圖示 |
+| | 已登入 | 自動播放整支原檔（靜音） | THUMBNAIL 縮圖 | `<audio>` 播放原檔 | 聲音圖示 | 同上 |
+| rumors-site 詳情頁 | 未登入 | 提示登入 | （現狀） | 提示登入 | （現狀） | 否 |
+| | 已登入 | 播放原檔 | （現狀） | 播放原檔 | （現狀） | 否 |
+| cofacts.ai 列表卡（cofacts/ai#207） | 不分 | 「影片 / 無法預覽」 | THUMBNAIL 縮圖 | 「語音訊息」placeholder | （現狀） | 是：開始傳 VIDEO 的 THUMBNAIL |
+| cofacts.ai 詳情頁（cofacts/ai#203） | 未登入 | 提示登入 | spritesheet，樣式待設計師決定 | 提示登入 | （現狀），是否顯示逐字稿待設計師決定 | 是 |
+| | 已登入 | 播放原檔 | 播放原檔，是否加上 spritesheet 待設計師決定 | 播放原檔 | （現狀） | 視設計而定 |
+| LINE 聊天室候選訊息 | 不分 | 不放 hero | hero 為 THUMBNAIL | 不放 hero | （現狀） | 否 |
+| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 開放 ORIGINAL 時播放原檔；不開放時顯示 spritesheet（§11 #20） | 「Preview not supported yet」 | 開放 ORIGINAL 時播放原檔；不開放時（現狀） | 是 |
+| LIFF 瀏覽紀錄 | 不分 | 文字 | （現狀） | 文字 | （現狀） | 否 |
+| 任何位置，變體尚未產生或 job 失敗 | 不分 | | 與「現在」相同，THUMBNAIL 與 PREVIEW 皆為 `null`（§10） | | （現狀） | 否 |
+
+使用者拿到的內容變少的只有 rumors-site 的列表：登入者原本在列表上自動播放整支原檔、直接播放 AUDIO，之後改為靜態縮圖與聲音圖示。這是刻意的取捨。列表上自動播放整支原檔很耗流量，cofacts.ai 的列表卡也不這樣做。要看或聽原檔，就進詳情頁。
 
 ## 6. 存取範圍
 
@@ -715,7 +720,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 17 | 封鎖的文章是否仍能經由 API 查到 `attachmentUrl`；VIDEO preview 是否需要比 IMAGE 更嚴的下架處理 | **已釐清：** 查得到，與 IMAGE 現況相同，§6.5 沿用 IMAGE 的做法。BLOCKED 的文章不補產 | | 否 |
 | 18 | 補產範圍：只補有對應文章的檔案，或 bucket 裡所有 `original`。GCS 原檔數約為文章數的 2 到 4 倍（§2.5） | **已決定（2026-11-24）：** 只補有對應文章的檔案，約 2.2 萬個，VIDEO 約 US$162。多出來的原檔是查詢時存下的上傳（§2.5） | | 否 |
 | 19 | 建立 job 前如何取得片長與有無音軌 | **已解決：** PoC 發現剪輯終點超過片長，或沒有音軌卻宣告音訊串流時，job 會失敗（§4.6）。改為整支影片的 spritesheet 後（§5.5），job 不剪輯、不宣告音訊串流，sprite 也只填高度（2026-11-27 補測），所以不需要探測 | | 否 |
-| 20 | 是否讓 LINE bot 取得 ORIGINAL | PREVIEW 改為 JPEG 後，LIFF 文章頁無法再以 `<video>` 播放。開放時 LIFF 改播原檔，rumors-api 放寬 `appId` 的條件，每 1,000 次播放約 US$2 傳輸費。不開放時 LIFF 改為顯示 spritesheet（§5.5） | mrorz | 是，決定 LIFF 的改法 |
+| 20 | 是否讓 LINE bot 取得 ORIGINAL | PREVIEW 改為 JPEG 後，LIFF 文章頁無法再以 `<video>` 播放。開放時 LIFF 改播原檔，rumors-api 放寬 `appId` 的條件，每 1,000 次播放約 US$2 傳輸費。不開放時 LIFF 改為顯示 spritesheet（§5.5）。開放時 AUDIO 在 LIFF 也能播放原檔，等於把 LINE 識別身分視同 §5.2「登入後收聽」的登入 | mrorz | 是，決定 LIFF 的改法 |
 
 **已辨識的風險：**
 
