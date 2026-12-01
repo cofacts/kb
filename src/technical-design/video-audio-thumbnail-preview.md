@@ -15,7 +15,7 @@ timestamp: "2026-11-29T20:00:00+08:00"
 - **存取：** 與 IMAGE 相同。未登入者可以取得 thumbnail 與 preview，不能取得 original。resolver 只在變體檔案存在時回傳 URL（§6、§10）。
 - **成本：** 既有檔案補產約 US$636，之後每月約 US$10（§8）。sprite 是否另外計費，要等帳單確認（§11 #4）。
 - **上線：** rumors-api 一回傳 URL，LINE bot 的呈現就會改變，所以 resolver 加上預設關閉的開關，變體產生並驗證後才開啟（§9.5）。
-- **待決定：** 是否讓 LINE bot 取得 ORIGINAL，這決定 LIFF 文章頁要怎麼改（§5.5、§11 #20）。spritesheet 的格數、尺寸與文章詳情頁的呈現由設計師決定（§11 #8）。GCP 權限已具備（§11 #1）。
+- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。spritesheet 的格數、尺寸與文章詳情頁的呈現由設計師決定（§11 #8）。GCP 權限已具備（§11 #1）。
 - **已決定：** VIDEO 的 preview 是整支影片的 spritesheet，建立 job 前不需要探測片長、音軌與長寬比（§5.5、§11 #19）。補產只處理有對應文章的檔案，約 2.2 萬個（§11 #18）。AUDIO 不放 preview，也不建立 Transcoder job（§5.2）。
 
 ## 1. 背景與目標
@@ -153,7 +153,7 @@ Penpot 中所有圖片位置填的都是同一張示意照片（600 × 815），
 2. `THUMBNAIL` 會被放進 Flex Message 的 image 元件，必須符合它的限制（§5.1）。
 3. Flex Message 是交給 LINE App 繪製的 JSON，無法像網頁的 `<img onerror>` 那樣在載入失敗時換成預設圖。URL 指向不存在的檔案時，聊天室只會出現破圖（§10）。
 
-LINE bot 不是 `WEBSITE` client，所以 LIFF 文章頁目前拿不到 original，只能用 `PREVIEW`。是否改為開放見 §11 #20。
+LINE bot 不是 `WEBSITE` client，所以 LIFF 文章頁目前拿不到 original，只能用 `PREVIEW`。已決定不開放，LIFF 改為顯示 spritesheet（§5.5、§11 #20）。
 
 ### 2.7 #326 的討論脈絡
 
@@ -377,13 +377,13 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 
 - **VIDEO 的 PREVIEW 改為整支影片的 spritesheet。** 從整支影片平均取出多張畫面拼成一張 JPEG，沒有聲音，可以對整支影片一目瞭然。規格見 §5.1。
 - **AUDIO 不放 PREVIEW。** 見 §5.2。
-- **LIFF 是否改為載入原檔，待 mrorz 決定（§11 #20）。** LIFF 的使用者已經由 LINE 識別身分。
+- **LIFF 不改為載入原檔，先顯示 spritesheet（mrorz，2026-12-01，§11 #20）。** LINE bot 不取得 ORIGINAL，`attachmentUrl` 的 `appId` 條件維持不變。
 
 影響：
 
 - **不需要探測片長、音軌與長寬比。** 不剪輯就不會發生剪輯終點超過片長的失敗。job 不宣告音訊串流，沒有音軌的影片也不會失敗。sprite 只填高度即可（§4.6 補測）。原本 §11 #19 的探測問題因此不存在。
 - **費用依片長計算。** sprite 的 `startTimeOffset`、`endTimeOffset` 與 `totalCount` 都以輸出的時間軸為準，所以 sprite 要涵蓋整支影片，附帶的 mp4 就必須是整支影片，無法靠剪短影片串流壓低費用。補產約 US$636，每月約 US$10（§8.3）。
-- **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放。若 LIFF 改為載入原檔，rumors-api 的 `attachmentUrl` 要對 LINE bot 的 `appId` 回傳 ORIGINAL（目前只對 `WEBSITE` 回傳）。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，所以 rumors-api 看到的是 LINE bot 的 `appId`。原檔平均約 17 MB，每 1,000 次播放的傳輸費約 US$2。若不開放，LIFF 改為顯示 spritesheet。
+- **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放，所以 LIFF 文章頁改為以 `<img>` 顯示 spritesheet。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，rumors-api 看到的是 LINE bot 的 `appId`，而 `attachmentUrl` 只對 `WEBSITE` 回傳 ORIGINAL，這個條件不變。AUDIO 的 LIFF 文章頁維持現狀，不放 PREVIEW，使用者改看逐字稿。
 - **文章詳情頁的呈現**（spritesheet 的顯示方式、與原檔的切換、無聲的提示、語音訊息未登入時的畫面）由設計師決定（§11 #8）。
 
 各處在實作前後的行為如下。「現在」依 §2.6 與 §2.8 讀到的程式碼，「（現狀）」表示不變，畫面樣式由前端與設計師決定。
@@ -398,7 +398,7 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 | cofacts.ai 詳情頁（cofacts/ai#203） | 未登入 | 提示登入 | spritesheet，樣式待設計師決定 | 提示登入 | （現狀），是否顯示逐字稿待設計師決定 | 是 |
 | | 已登入 | 播放原檔 | 播放原檔，是否加上 spritesheet 待設計師決定 | 播放原檔 | （現狀） | 視設計而定 |
 | LINE 聊天室候選訊息 | 不分 | 不放 hero | hero 為 THUMBNAIL | 不放 hero | （現狀） | 否 |
-| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 開放 ORIGINAL 時播放原檔；不開放時顯示 spritesheet（§11 #20） | 「Preview not supported yet」 | 開放 ORIGINAL 時播放原檔；不開放時（現狀） | 是 |
+| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 顯示 spritesheet（§11 #20） | 「Preview not supported yet」 | （現狀） | 是 |
 | LIFF 瀏覽紀錄 | 不分 | 文字 | （現狀） | 文字 | （現狀） | 否 |
 | 任何位置，變體尚未產生或 job 失敗 | 不分 | | 與「現在」相同，THUMBNAIL 與 PREVIEW 皆為 `null`（§10） | | （現狀） | 否 |
 
@@ -605,7 +605,6 @@ Cloud Run 這裡取依請求計費的單價（比 Job 與依實例計費的 US$0
 | GCS 儲存（thumbnail 加 preview） | 21,663 支 VIDEO × 165 KB ≈ 3.4 GiB × US$0.02 | **約 US$0.07 每月** |
 | GCS 寫入操作 | 3 個物件（含附帶的 mp4）× 21,663 = 64,989 次 Class A × US$0.005 / 1,000。刪除不收費 | **約 US$0.32（一次性）** |
 | 傳輸：每 1,000 次 preview 載入 | 1,000 × 150 KB ≈ 0.14 GiB × US$0.12 | **約 US$0.02** |
-| 傳輸：LIFF 若改載原檔，每 1,000 次播放 | 1,000 × 17 MB ≈ 16 GiB × US$0.12 | **約 US$2**（§5.5） |
 | 傳輸：每 1,000 次 thumbnail 載入 | 1,000 × 15 KB ≈ 0.014 GiB × US$0.12 | **約 US$0.002** |
 
 signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響，所以以上是偏高的估計。即使每月有 10 萬次 preview 載入，傳輸費也只有約 US$2。實際請求量待確認（H7）。
@@ -614,7 +613,7 @@ signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響�
 
 | 方案 | 補產（一次性） | 每月固定成本 | 備註 |
 | --- | --- | --- | --- |
-| A | 約 US$636 | 約 US$10（儲存費可忽略） | sprite 是否計費待確認。LIFF 若改載原檔，另計傳輸費 |
+| A | 約 US$636 | 約 US$10（儲存費可忽略） | sprite 是否計費待確認 |
 | B | 0 | US$110 到 540 加播放費 | 持續增加 |
 | C | US$34 到 206 | 約 US$1.6 到 4.3（轉檔 0.55 到 3.3 加儲存 1） | 處理時間待實測。未計入 Eventarc、Pub/Sub、Artifact Registry 的費用，量級預期很小，待確認 |
 
@@ -662,7 +661,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 1. **部署 rumors-api，開關關閉。** 內容包括變體常數、存在檢查與開關（§10）。對外行為不變。
 2. **開始產生變體。** 啟用觸發方式（§4.5），並以 `--limit 50` 跑 script 驗證設定與輸出（§9.2）。
-3. **部署 client 的修改。** LIFF 文章頁不再以 `<video>` 播放 VIDEO 的 PREVIEW，改為顯示 spritesheet 或播放原檔（§5.5、§11 #20）。rumors-site 的 `Thumbnail.tsx` 把 VIDEO 改為 `<img>`、AUDIO 改為圖示（§2.8）。cofacts.ai 的詳情頁加上 spritesheet 的呈現。這一步必須在 production 開啟開關前完成，否則 LIFF 與 rumors-site 會把 JPEG 放進 `<video>`。
+3. **部署 client 的修改。** LIFF 文章頁不再以 `<video>` 播放 VIDEO 的 PREVIEW，改為顯示 spritesheet（§5.5、§11 #20）。rumors-site 的 `Thumbnail.tsx` 把 VIDEO 改為 `<img>`、AUDIO 改為圖示（§2.8）。cofacts.ai 的詳情頁加上 spritesheet 的呈現。這一步必須在 production 開啟開關前完成，否則 LIFF 與 rumors-site 會把 JPEG 放進 `<video>`。
 4. **在 staging 開啟開關。** 以 LINE bot 與網站的 staging 確認聊天室 Flex Message、LIFF 與網站列表的呈現，包含直式影片、變體尚未產生的文章，以及 AUDIO 維持現狀。
 5. **跑完整補產**，完成後依 §9.3 驗收。補產期間新上傳的檔案照常由觸發方式處理。
 6. **在 production 開啟開關。** 此時既有檔案都已有變體，使用者不會看到部分文章有縮圖、部分沒有的過渡狀態。
@@ -683,7 +682,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | --- | --- |
 | `src/util/mediaManager.js` | 新增常數 `VIDEO_THUMBNAIL`（`jpg240h0000000000.jpeg`）、`VIDEO_PREVIEW`（`sprite180h0000000000.jpeg`），值為 §5.4 的變體名稱（Transcoder 的輸出檔名）。AUDIO 沒有變體 |
 | `src/graphql/util.js` 的 `onUploadStop` | VIDEO 上傳完成後呼叫 `createJob`，失敗只寫 log，不影響上傳結果。新增 `@google-cloud/video-transcoder` 依賴 |
-| `src/graphql/models/Article.js` | `attachmentUrl` 改以 `${articleType}_${variant}` 查表（如同 #334）。`PREVIEW` 與 `THUMBNAIL` 的 GraphQL 描述改成涵蓋 VIDEO，註明 VIDEO 的 PREVIEW 是 JPEG spritesheet（4 × 3），AUDIO 回傳 `null`。若決定開放 LINE bot 取得 ORIGINAL（§11 #20），一併放寬 `appId` 的條件 |
+| `src/graphql/models/Article.js` | `attachmentUrl` 改以 `${articleType}_${variant}` 查表（如同 #334）。`PREVIEW` 與 `THUMBNAIL` 的 GraphQL 描述改成涵蓋 VIDEO，註明 VIDEO 的 PREVIEW 是 JPEG spritesheet（4 × 3），AUDIO 回傳 `null` |
 | 同上 | **只在變體檔案存在時才回傳 URL，否則回傳 `null`。** resolver 目前只從 context 取 `user`，要多取 `loaders`。 目前 resolver 不檢查檔案是否存在。VIDEO 的變體會晚於 original 才出現，簽出不存在的 URL 會得到 404 |
 | `src/graphql/dataLoaders/`（新增 factory，並在 `index.ts` 註冊） | 檢查檔案存在的方式：用 DataLoader 批次，key 為 `attachmentHash + variant`，只在單一 request 內去重。rumors-api 的 DataLoader 本來就是每個 request 新建一份（`src/contextFactory.ts`），所以不另做跨 request 的快取，狀態仍以 GCS 為準。GCS 的 metadata 讀取是 Class B 操作，US$0.0004 / 1,000 次。**這項是必要的。** 網站可以用 `<img onerror>` 退回 placeholder，但 LINE bot 的 Flex Message 沒有這種機制，URL 指向不存在的檔案時聊天室會出現破圖（§2.6）。壞檔永遠不會有變體，所以這不只是產生期間的短暫問題 |
 | 同上 | 新增開關 `VIDEO_VARIANTS_ENABLED`，預設關閉。關閉時 VIDEO 的 `THUMBNAIL`、`PREVIEW` 回傳 `null`（§9.5）。同時加進 `.env.sample` |
@@ -720,7 +719,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 17 | 封鎖的文章是否仍能經由 API 查到 `attachmentUrl`；VIDEO preview 是否需要比 IMAGE 更嚴的下架處理 | **已釐清：** 查得到，與 IMAGE 現況相同，§6.5 沿用 IMAGE 的做法。BLOCKED 的文章不補產 | | 否 |
 | 18 | 補產範圍：只補有對應文章的檔案，或 bucket 裡所有 `original`。GCS 原檔數約為文章數的 2 到 4 倍（§2.5） | **已決定（2026-11-24）：** 只補有對應文章的檔案，約 2.2 萬個，VIDEO 約 US$162。多出來的原檔是查詢時存下的上傳（§2.5） | | 否 |
 | 19 | 建立 job 前如何取得片長與有無音軌 | **已解決：** PoC 發現剪輯終點超過片長，或沒有音軌卻宣告音訊串流時，job 會失敗（§4.6）。改為整支影片的 spritesheet 後（§5.5），job 不剪輯、不宣告音訊串流，sprite 也只填高度（2026-11-27 補測），所以不需要探測 | | 否 |
-| 20 | 是否讓 LINE bot 取得 ORIGINAL | PREVIEW 改為 JPEG 後，LIFF 文章頁無法再以 `<video>` 播放。開放時 LIFF 改播原檔，rumors-api 放寬 `appId` 的條件，每 1,000 次播放約 US$2 傳輸費。不開放時 LIFF 改為顯示 spritesheet（§5.5）。開放時 AUDIO 在 LIFF 也能播放原檔，等於把 LINE 識別身分視同 §5.2「登入後收聽」的登入 | mrorz | 是，決定 LIFF 的改法 |
+| 20 | 是否讓 LINE bot 取得 ORIGINAL | **已決定：不開放（mrorz，2026-12-01）。** LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀並改看逐字稿。`attachmentUrl` 的 `appId` 條件不變，也就沒有額外的原檔傳輸費（§5.5） | mrorz | 否 |
 
 **已辨識的風險：**
 
