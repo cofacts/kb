@@ -15,7 +15,7 @@ timestamp: "2026-11-29T20:00:00+08:00"
 - **存取：** 與 IMAGE 相同。未登入者可以取得 thumbnail 與 preview，不能取得 original。resolver 只在變體檔案存在時回傳 URL（§6、§10）。
 - **成本：** 既有檔案補產約 US$636，之後每月約 US$10（§8）。sprite 是否另外計費，要等帳單確認（§11 #4）。
 - **上線：** rumors-api 一回傳 URL，LINE bot 的呈現就會改變，所以 resolver 加上預設關閉的開關，變體產生並驗證後才開啟（§9.5）。
-- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。spritesheet 的格數、尺寸與文章詳情頁的呈現由設計師決定（§11 #8）。GCP 權限已具備（§11 #1）。
+- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。設計師已確認 spritesheet 為 4 × 3、每格高 180，並決定文章詳情頁的呈現（§5.5）。列表卡、時長標示與 LIFF 的呈現還待確認（§11 #8）。GCP 權限已具備（§11 #1）。
 - **已決定：** VIDEO 的 preview 是整支影片的 spritesheet，建立 job 前不需要探測片長、音軌與長寬比（§5.5、§11 #19）。補產只處理有對應文章的檔案，約 2.2 萬個（§11 #18）。AUDIO 不放 preview，也不建立 Transcoder job（§5.2）。
 
 ## 1. 背景與目標
@@ -31,7 +31,7 @@ timestamp: "2026-11-29T20:00:00+08:00"
 
 **限制：不得在 rumors-api 的 API server 內用 ffmpeg 轉檔。** 這個做法已評估並放棄，原因是 CPU 飆高（[rumors-api#334 的關閉說明](https://github.com/cofacts/rumors-api/pull/334)：「After testing, we conclude that this adds too much load to the server and should not be merged.」）。
 
-**不在範圍：** 網站前端 UI、LINE bot 的程式修改、影片逐字稿與內容分析。
+**不在範圍：** 網站前端 UI、影片逐字稿與內容分析。本文不實作 LINE bot 與 rumors-site 的修改，但這些修改是上線前的前置條件（§9.5）。
 
 **受影響的 client：** LINE bot 與 rumors-site。LINE bot 已經會查詢 VIDEO 與 AUDIO 的 `THUMBNAIL` 與 `PREVIEW`，rumors-api 一開始回傳 URL，聊天室與 LIFF 的呈現就會跟著改變（§2.6）。因此本文的規格必須同時符合 LINE 的限制。聊天室不用改程式。LIFF 文章頁目前用 `<video>` 播放 PREVIEW，PREVIEW 改為 JPEG 後必須修改，而且要在 production 開啟開關前上線（§5.5、§9.5）。
 
@@ -321,7 +321,7 @@ PoC 結果見 §4.6：前三項通過，抽查沒有黑畫面，sprite 計費等
 | 變體 | 型態 | 規格 | 對應的 Penpot 位置 |
 | --- | --- | --- | --- |
 | `jpg240h0000000000.jpeg`（THUMBNAIL） | 靜態 JPEG | 高 240 px，等比縮放，不放大，品質比照現有 IMAGE 的 `jpg240h`。由 Transcoder 的 `spriteSheets` 在固定時間點取一幀（起始值 1 秒，影片更短時取第一幀），無法自動避開黑畫面（§4.1） | 列表卡 120 × 120（2 倍螢幕 240 × 240）。前端用 `object-fit: cover` 裁成方形，與 IMAGE 的處理一致 |
-| `sprite180h0000000000.jpeg`（PREVIEW） | 靜態 JPEG spritesheet，沒有聲音 | 從整支影片平均取 12 幀，排成 4 × 3。每格高 180 px，寬度依原片比例計算，quality 80。直式 9:16 約 400 × 540，橫式 16:9 約 1280 × 540。補測的直式樣本為 51 KB（§4.6）。格數與尺寸是暫定值（§11 #8） | 訊息頁欄寬 658、手機 303。呈現方式待設計師決定（§5.5） |
+| `sprite180h0000000000.jpeg`（PREVIEW） | 靜態 JPEG spritesheet，沒有聲音 | 從整支影片平均取 12 幀，排成 4 × 3。每格高 180 px，寬度依原片比例計算，quality 80。直式 9:16 約 400 × 540，橫式 16:9 約 1280 × 540。補測的直式樣本為 51 KB（§4.6）。格數與尺寸已由設計師確認（2026-12-01，§5.5） | 訊息頁欄寬 658、手機 303。詳情頁的呈現見 §5.5 |
 
 變體名稱就是 Transcoder 的輸出檔名，命名方式見 §5.4。
 
@@ -336,7 +336,9 @@ Transcoder 的 job 至少要有一個影片串流，所以每個 job 都會附�
 | 變體 | 型態 | 規格 |
 | --- | --- | --- |
 | THUMBNAIL | 不產生，resolver 回傳 `null` | 網站顯示聲音圖示。已確認不需要由檔案產生波形圖（§11 #15） |
-| PREVIEW | 不產生，resolver 回傳 `null` | 語音通常有逐字稿，未登入者可以先看逐字稿，要聽原檔就登入（mrorz，2026-11-25） |
+| PREVIEW | 不產生，resolver 回傳 `null` | 未登入者先看逐字稿，要聽原檔就登入（mrorz，2026-11-25）。設計師的畫面見 §5.5 |
+
+逐字稿存在 `Article.text`。這個欄位沒有登入條件，未登入者與 LINE bot 都拿得到。AI 逐字稿由 `writeAITranscript` 在建立媒體文章時寫入，`genAITranscript` 負責補寫，使用者也可以編輯（rumors-api master，2026-12-01 讀取）。實測（2026-12-01）AUDIO 共 324 篇，其中 98 篇（約 30%）的 `text` 是空的。這些文章在未登入時沒有逐字稿，只會看到聲音圖示與登入提示。
 
 AUDIO 沒有任何變體，所以不建立 Transcoder job，補產 script 也不處理 AUDIO。PoC 確認過 Transcoder 可以輸出前 30 秒的 m4a（§4.6），日後若要恢復 AUDIO 的 preview，可以沿用當時的設定（AAC 64 kbps 單聲道，輸出檔名 `m4a-30s.mp4`）。
 
@@ -384,7 +386,12 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 - **不需要探測片長、音軌與長寬比。** 不剪輯就不會發生剪輯終點超過片長的失敗。job 不宣告音訊串流，沒有音軌的影片也不會失敗。sprite 只填高度即可（§4.6 補測）。原本 §11 #19 的探測問題因此不存在。
 - **費用依片長計算。** sprite 的 `startTimeOffset`、`endTimeOffset` 與 `totalCount` 都以輸出的時間軸為準，所以 sprite 要涵蓋整支影片，附帶的 mp4 就必須是整支影片，無法靠剪短影片串流壓低費用。補產約 US$636，每月約 US$10（§8.3）。
 - **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放，所以 LIFF 文章頁改為以 `<img>` 顯示 spritesheet。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，rumors-api 看到的是 LINE bot 的 `appId`，而 `attachmentUrl` 只對 `WEBSITE` 回傳 ORIGINAL，這個條件不變。AUDIO 的 LIFF 文章頁維持現狀，不放 PREVIEW，使用者改看逐字稿。
-- **文章詳情頁的呈現**（spritesheet 的顯示方式、與原檔的切換、無聲的提示、語音訊息未登入時的畫面）由設計師決定（§11 #8）。
+- **文章詳情頁的呈現已由設計師決定（2026-12-01）。** 前端的互動細節（輪播的時間、鍵盤與減少動態效果的處理、替代文字、提示的無障礙設定）在 cofacts/ai#203 追蹤，本文只記錄與 rumors-api 有關的結論：
+  - 格數與尺寸：12 格（4 × 3）、每格高 180 px 照用，job 設定因此定案。
+  - 未登入的 VIDEO：一次只顯示一格，平常停在第 1 格。桌機 hover、手機捲動到畫面中、鍵盤聚焦時依序輪播，其餘時間與使用者開啟「減少動態效果」時停在第 1 格。畫面沒有聲音，也沒有播放鍵，點擊時出現「登入後即可播放完整影片」的短暫提示。
+  - 已登入的 VIDEO：在同一位置顯示播放器，封面用第 1 格或 thumbnail，不預先載入影片，按播放才下載原檔。
+  - 未登入的 AUDIO：顯示聲音圖示、「登入後收聽」與逐字稿。沒有逐字稿時顯示「這則語音訊息還沒有逐字稿，登入後可收聽原檔」（§5.2）。
+  - 前端要把 spritesheet 切成格子，格寬與格高可由圖片尺寸除以 4 與 3 得到，不需要 API 另外回傳。
 
 各處在實作前後的行為如下。「現在」依 §2.6 與 §2.8 讀到的程式碼，「（現狀）」表示不變，畫面樣式由前端與設計師決定。
 
@@ -395,10 +402,10 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 | rumors-site 詳情頁 | 未登入 | 提示登入 | （現狀） | 提示登入 | （現狀） | 否 |
 | | 已登入 | 播放原檔 | （現狀） | 播放原檔 | （現狀） | 否 |
 | cofacts.ai 列表卡（cofacts/ai#207） | 不分 | 「影片 / 無法預覽」 | THUMBNAIL 縮圖 | 「語音訊息」placeholder | （現狀） | 是：開始傳 VIDEO 的 THUMBNAIL |
-| cofacts.ai 詳情頁（cofacts/ai#203） | 未登入 | 提示登入 | spritesheet，樣式待設計師決定 | 提示登入 | （現狀），是否顯示逐字稿待設計師決定 | 是 |
-| | 已登入 | 播放原檔 | 播放原檔，是否加上 spritesheet 待設計師決定 | 播放原檔 | （現狀） | 視設計而定 |
+| cofacts.ai 詳情頁（cofacts/ai#203） | 未登入 | 提示登入 | spritesheet 輪播（設計師，2026-12-01） | 提示登入 | 聲音圖示、「登入後收聽」與逐字稿 | 是 |
+| | 已登入 | 播放原檔 | 播放器，封面用第 1 格或 thumbnail（設計師，2026-12-01） | 播放原檔 | （現狀） | 是 |
 | LINE 聊天室候選訊息 | 不分 | 不放 hero | hero 為 THUMBNAIL | 不放 hero | （現狀） | 否 |
-| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 顯示 spritesheet（§11 #20） | 「Preview not supported yet」 | （現狀） | 是 |
+| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 顯示 spritesheet，輪播或整張顯示待確認（§11 #8、#20） | 「Preview not supported yet」 | （現狀），下方原本就顯示 `text` | 是 |
 | LIFF 瀏覽紀錄 | 不分 | 文字 | （現狀） | 文字 | （現狀） | 否 |
 | 任何位置，變體尚未產生或 job 失敗 | 不分 | | 與「現在」相同，THUMBNAIL 與 PREVIEW 皆為 `null`（§10） | | （現狀） | 否 |
 
@@ -707,7 +714,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 5 | bucket 所在的 region | **已查證：** asia-east1。Transcoder job 也建在 asia-east1，沒有跨區傳輸（§4.6） | | 否 |
 | 6 | 既有 VIDEO 與 AUDIO 的平均長度與 `original` 總容量（`gcloud storage du`） | **VIDEO 已量測（2026-11-26）：** 平均 117 秒，中位數 89 秒（§2.5）。AUDIO 不產生變體（§5.2），不需要量測。PoC 顯示方案 A 的 job 處理時間與片長沒有明顯關係（§4.6） | 有 GCP 權限的人 | 否 |
 | 7 | 實際流量：列表頁曝光、訊息頁 preview 播放次數 | H7。目前只有單位成本 | GA4 或日誌的管理者 | 否 |
-| 8 | Penpot 沒有影片與聲音的專屬設計：spritesheet 的格數、每格尺寸與詳情頁的呈現（含與原檔的切換、無聲的提示）、時長標示、聲音圖示、載入中 placeholder、列表卡是否要動態效果 | §5.1 的 4 × 3、每格高 180 是暫定值，會寫進 job 設定 | 設計師（Penpot 檔案維護者） | 是，job 設定要在補產前定案 |
+| 8 | 設計師已回覆詳情頁的呈現，並確認 spritesheet 為 4 × 3、每格高 180（§5.5，2026-12-01）。**尚未回答：** 列表卡是否要動態效果、時長標示、載入中 placeholder、LIFF 顯示 spritesheet 時是整張顯示還是輪播、聲音圖示在列表卡的樣式 | 這些只影響前端與是否另開變體，不影響 §5.1 的 job 設定 | 設計師（Penpot 檔案維護者） | 否 |
 | 9 | LINE bot 與其他非 WEBSITE client 取得 thumbnail 與 preview 是否合適 | **已釐清：** #326 原文即要求 thumbnail 給 LINE bot 列表，LINE bot 也已在查詢這兩個變體（§2.6、§2.7） | | 否 |
 | 10 | AV1 vs H.264 | **不再適用：** PREVIEW 改為 JPEG（§5.5）。附帶的 `discard.mp4` 用 H.264，job 成功後刪除（§7.1） | | 否 |
 | 11 | `ListArticles` 的 `totalCount` 是否包含已封鎖的文章 | **已釐清：** 不含。文章沒有刪除狀態，BLOCKED 的 VIDEO 與 AUDIO 目前是 0 篇，§2.5 的數字沒有低估 | | 否 |
