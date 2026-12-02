@@ -10,7 +10,7 @@ timestamp: "2026-11-29T20:00:00+08:00"
 
 ## 摘要
 
-- **建議：** 用 Google Transcoder API（方案 A）產生變體，PoC 已通過（§4.6）。由 rumors-api 在上傳完成後直接建立 job，漏掉的由排程的 script 補上（§4.5）。Cloud Run 上的 ffmpeg（方案 C）留作退路。不建議 Cloudflare Stream（方案 B）。
+- **建議：** 用 Google Transcoder API（方案 A）產生變體，PoC 已通過（§4.6）。由 rumors-api 在上傳完成後直接建立 job，漏掉的由人工重跑 script 補上，不做排程掃描（§4.5、§9.1）。Cloud Run 上的 ffmpeg（方案 C）留作退路。不建議 Cloudflare Stream（方案 B）。
 - **產出：** VIDEO 有高 240 的 JPEG thumbnail，preview 是整支影片的 JPEG spritesheet（4 × 3 共 12 格，沒有聲音，§5.1、§5.5）。AUDIO 不產生變體，THUMBNAIL 與 PREVIEW 都回傳 `null`，由前端顯示聲音圖示，要聽原檔就登入（§5.2）。
 - **存取：** 與 IMAGE 相同。未登入者可以取得 thumbnail 與 preview，不能取得 original。resolver 只在變體檔案存在時回傳 URL（§6、§10）。
 - **成本：** 既有檔案補產約 US$636，之後每月約 US$10（§8）。sprite 是否另外計費，要等帳單確認（§11 #4）。
@@ -272,7 +272,7 @@ PoC 的驗收線如下。任何一項不過就改採方案 C（流程見 §7.5�
 
 PoC 結果見 §4.6：前三項通過，抽查沒有黑畫面，sprite 計費等帳單確認。
 
-**觸發方式（已決定，§11 #16）：** rumors-api 在上傳完成後直接呼叫 `createJob`。權限最少，也不必部署新服務，代價是要改上傳流程。呼叫失敗或漏掉的項目，由 §9 的 ensure-variants script 定期補上。不採用 GCS 事件經 Eventarc 觸發函式的做法，因為它要多部署一個函式，也需要 Eventarc 與 Cloud Run functions 的權限。
+**觸發方式（已決定，§11 #16）：** rumors-api 在上傳完成後直接呼叫 `createJob`。權限最少，也不必部署新服務，代價是要改上傳流程。呼叫失敗或漏掉的項目，寫 error log 並告警，由人工重跑 §9 的 ensure-variants script 補上（mrorz，2026-12-01：不做排程掃描）。不採用 GCS 事件經 Eventarc 觸發函式的做法，因為它要多部署一個函式，也需要 Eventarc 與 Cloud Run functions 的權限。
 
 ### 4.6 PoC 結果（2026-11-21）
 
@@ -507,7 +507,7 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
   }
   ```
 
-- **刪除附帶的 mp4：** ensure-variants script 讀到 job 成功時，刪除 `discard.mp4`（§9.1）。新上傳的影片由每日排程處理，所以這支檔案最多留一天。它不在 resolver 查詢的變體名稱中，留著也不會被回傳，只多占儲存空間。
+- **刪除附帶的 mp4：** ensure-variants script 讀到 job 成功時，刪除 `discard.mp4`（§9.1）。沒有排程掃描（§9.1），新上傳影片的這支檔案會一直留著，直到有人重跑 script 為止，補產完成後也要跑一次來清掉。它不在 resolver 查詢的變體名稱中，留著也不會被回傳，只多占儲存空間。
 - **Transcoder 直接讀寫 `gs://`，不經過我們的機器。** 方案 C 要處理的記憶體、暫存檔與逾時問題在這裡都不存在。Transcoder 的 service agent 預設就能讀寫同 project 的 bucket（§11 #1）。
 - **在 `move` 完成後才建立 job。** media-manager 先把檔案寫在 `temp/`，`move` 後才在正式路徑出現，job 的輸入必須是正式路徑。
 
@@ -521,13 +521,13 @@ job 的紀錄另外放在 `variant-jobs/<video|audio>/<hash>.json`，內容是 j
 
 | 情況 | 處理 |
 | --- | --- |
-| `createJob` 呼叫失敗（網路、配額） | 不影響上傳。由 §9 的 script 定期補建，最久延遲到下一次排程執行（§9.1） |
+| `createJob` 呼叫失敗（網路、配額） | 不影響上傳。寫 error log 並告警，由人工重跑 §9 的 script 補建（§9.1） |
 | job 仍在執行 | script 讀到 job 紀錄，且 `jobs.get` 回傳 PENDING 或 RUNNING 時跳過 |
 | job 失敗（壞檔、不支援的編碼） | script 讀到 FAILED 時，在 job 紀錄寫入錯誤摘要並標記失敗。之後略過，除非加 `--retry-failed` |
 | job 成功但變體不存在 | 視為 bug，寫 log 並告警。不自動重建，以免掩蓋輸出路徑或設定的錯誤 |
 | 變體尚未產生完成時使用者就請求 | resolver 回傳 `null`，前端顯示 placeholder（§10） |
 
-Transcoder 保留 job 狀態的期限**待確認**。script 的執行間隔必須短於這個期限，否則失敗的 job 會被當成從未建立而一再重建。
+Transcoder 保留 job 狀態的期限**待確認**。script 讀的是 `variant-jobs/` 的紀錄（§7.2），期限過後再重跑時，失敗的 job 若無法用 `jobs.get` 查到，會被當成從未建立而重建。沒有排程後，兩次執行的間隔由人決定，所以重跑前要先看紀錄。
 
 ### 7.4 觀測
 
@@ -636,13 +636,12 @@ signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響�
 4. 對其餘缺少變體的項目建立 Transcoder job，並寫入 job 紀錄。
 5. 輸出結果 JSONL（新建、略過、成功、失敗），讓失敗項目可以只重跑那一批。
 
-同一支 script 也以排程定期執行，負責補上日常觸發漏掉的項目，並更新 job 狀態。排程的執行環境**待確認**（§11 #14）。這樣補產、失敗重跑與新上傳共用同一套邏輯，狀態都以 GCS 為準，script 隨時中斷、隨時重跑都安全。
+**不做排程掃描**（mrorz，2026-12-01）。既有檔案由這支 script 一次性補產，與 `backfillVertexEmbeddings.ts` 放在同一個資料夾。新上傳的影片在上傳完成的當下由 rumors-api 建立 job（§4.5），不再有定期掃描補漏。這樣補產與手動重跑共用同一套邏輯，狀態都以 GCS 為準，script 隨時中斷、隨時重跑都安全。
 
-排程的掃描範圍：
+沒有排程後，漏掉或失敗的項目要靠人發現，所以要補兩件事：
 
-- **每日一次，只掃近 7 天的文章**（以既有的 `--from` 參數過濾 `createdAt`），一天約 80 篇。觸發失敗多半是網路或配額的暫時問題，隔天重試即可補上。
-- **每月一次，掃描全庫**，作為安全網。每天全庫掃描要對 2 萬多個 hash 各查一次 GCS，大部分是在確認「已經有了」。`mediaManager.get()` 若是 list 操作（Class A），每月約 US$3.3，與方案 A 的每月轉檔費相當（實際操作類型**待確認**）。
-- **告警：** script 的統計中出現建立超過 1 天仍缺變體的項目時告警。連續數天補不上的，多半是設定錯誤或壞檔，需要人工處理，不靠重試解決。
+- **`createJob` 呼叫失敗時寫 error log 並觸發告警**（§7.3）。這是新上傳的影片唯一的補漏入口，不能只寫一般 log。
+- **失敗與漏掉的項目由人工重跑 script 補上**，需要時加 `--from` 縮小範圍、加 `--retry-failed` 重試失敗項目。
 
 ### 9.2 順序與節奏
 
@@ -678,7 +677,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 關閉方式：
 
 - **停止顯示：** 關閉開關並重新部署（或重新啟動）rumors-api。LINE bot 與網站立即回到現狀。已發出的 signed URL 在到期前仍可使用。
-- **停止產生：** 停用觸發方式與排程的 script。已送出的 Transcoder job 會跑完，不會再有新的 job。
+- **停止產生：** 停用觸發方式（§4.5）。已送出的 Transcoder job 會跑完，不會再有新的 job。
 - 已產生的變體檔案留在 GCS，不必刪除。重新開啟時直接沿用。
 
 ## 10. rumors-api 的變更範圍
@@ -698,7 +697,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 另外：
 
-- script 的排程執行環境，**待確認**（§11 #14）。
+- 手動執行 script 的環境與權限，**待確認**（§11 #14）。
 - rumors-api 不需要 ffmpeg，CI 也不需要 #334 當時換過的 ffmpeg 建置版本。單元測試 mock GCS 與 Transcoder 的 client，端對端的產生流程在 PoC 與 staging 驗證。
 
 ## 11. 待確認事項與風險
@@ -720,7 +719,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 11 | `ListArticles` 的 `totalCount` 是否包含已封鎖的文章 | **已釐清：** 不含。文章沒有刪除狀態，BLOCKED 的 VIDEO 與 AUDIO 目前是 0 篇，§2.5 的數字沒有低估 | | 否 |
 | 12 | 若改採方案 C：ffmpeg 在 Cloud Run 的處理時間、記憶體、輸出大小；Eventarc 路徑比對與重試行為 | 方案 C 的可行性（§7.5 驗收線）與 §8 的數字 | 方案 C 的 PoC | 否 |
 | 13 | 方案 B 的 token 能否限縮成只能存取 thumbnail、是否支援純音訊、靜態縮圖是否計費 | 方案 B 的存取控制與成本 | 實作者（Cloudflare 文件或試用帳號） | 否 |
-| 14 | job 設定與 script 的排程執行環境放在哪裡 | 決定部署方式與維運紀錄的位置 | Johnson | 否 |
+| 14 | job 設定與 script 放在哪裡、在哪裡跑 | **已決定（mrorz，2026-12-01）：** script 放 rumors-api 的 `src/scripts/`，與 backfill embedding 放一起，不做排程。仍待確認：由誰在哪個環境手動執行，以及 job 設定檔的位置（§9.1） | Johnson | 否 |
 | 15 | 合約驗收標準是否要求 AUDIO thumbnail 由檔案產生，或前端圖示即可 | **已決定：** 回傳 `null`、由前端顯示圖示即可，不需要波形圖。§4.5 維持方案 A | | 否 |
 | 16 | 觸發方式：rumors-api 直接呼叫 `createJob`，或 Eventarc 加函式 | **已決定：** rumors-api 在上傳完成後直接呼叫 `createJob`，漏掉的由 ensure-variants script 補上（§4.5） | | 否 |
 | 17 | 封鎖的文章是否仍能經由 API 查到 `attachmentUrl`；VIDEO preview 是否需要比 IMAGE 更嚴的下架處理 | **已釐清：** 查得到，與 IMAGE 現況相同，§6.5 沿用 IMAGE 的做法。BLOCKED 的文章不補產 | | 否 |
