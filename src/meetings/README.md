@@ -2,6 +2,7 @@
 
 ## 2026
 
+- [1211 今天日期修復ai#226、url-resolver與rumors-api SSRF修補、Lance i18n與Storybook取代Penpot、Track 2 /article/:id、背景續跑ai#213 review、cofacts.ai改進報告與讀全文handover、12月小聚籌備、Production週報與GCP預算](./2026/20261211.md)
 - [1201 資安advisory與watch設定、Wayback補存script、cofacts.ai週review、Opus查證經驗改寫prompt、url-resolver與AI抓網頁、kNN上線load與純URL不存向量、Hybrid search backfill完成、12月小聚、人權日攤位](./2026/20261201.md)
 - [1124 外送茶廣告竄改逐字稿、GHSA與漏洞回報、StaleSessionError與背景續跑、List元件、Track 2 /article/:id、url-resolver止血、影片embedding實驗、Embedding backfill盤點、12月小聚](./2026/20261124.md)
 - [1117 cofacts.ai設計師協作、Session review與StaleSessionError、「需要你做的事」PR、url-resolver登入牆清理、Hybrid search圖片kNN評估、ExaSearchBot與Production週報、12月小聚](./2026/20261117.md)
