@@ -517,6 +517,8 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
 
 job 的紀錄另外放在 `variant-jobs/<video|audio>/<hash>.json`，內容是 job 名稱、建立時間與最後讀到的狀態。它不放在 `<hash>/` 目錄下，以免被 media-manager 當成變體列出。
 
+紀錄只由 §9 的 script 寫入與讀取。上傳時建立的 job 不寫紀錄：它大約半分鐘就完成，之後變體已經在 GCS 上，script 看到就略過。只有兩種情況 script 會為同一支影片再建一次 job。一是 script 剛好在上傳後、job 完成前走到這支影片，結果相同，只多一次轉檔費。二是上傳時的 job 失敗，這時再建一次等於重試，再失敗才由 script 寫入紀錄並標記。
+
 ### 7.3 失敗與重試
 
 | 情況 | 處理 |
