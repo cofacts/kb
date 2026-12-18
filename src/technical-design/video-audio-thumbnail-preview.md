@@ -3,7 +3,7 @@ type: DesignDoc
 title: "影音（VIDEO / AUDIO）thumbnail 與 preview 產生流程"
 resource: "https://github.com/cofacts/kb/blob/main/src/technical-design/video-audio-thumbnail-preview.md"
 tags: [cofacts, design-docs, technical-design, rumors-api, multimedia]
-timestamp: "2026-11-29T20:00:00+08:00"
+timestamp: "2026-12-18T20:00:00+08:00"
 ---
 
 # 影音（VIDEO / AUDIO）thumbnail 與 preview 產生流程
@@ -15,7 +15,7 @@ timestamp: "2026-11-29T20:00:00+08:00"
 - **存取：** 與 IMAGE 相同。未登入者可以取得 thumbnail 與 preview，不能取得 original。resolver 只在變體檔案存在時回傳 URL（§6、§10）。
 - **成本：** 既有檔案補產約 US$636，之後每月約 US$10（§8）。sprite 是否另外計費，要等帳單確認（§11 #4）。
 - **上線：** rumors-api 一回傳 URL，LINE bot 的呈現就會改變，所以 resolver 加上預設關閉的開關，變體產生並驗證後才開啟（§9.5）。
-- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。設計師已確認 spritesheet 為 4 × 3、每格高 180，並決定文章詳情頁的呈現（§5.5）。列表卡、時長標示與 LIFF 的呈現還待確認（§11 #8）。GCP 權限已具備（§11 #1）。
+- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。設計師已確認 spritesheet 為 4 × 3，並決定文章詳情頁的呈現（§5.5）。每格高度依方向分組：橫式 180，直式與正方形 290。建立 job 前用 mediainfo.js 讀影片檔頭判斷方向。建立文章時，圖片、影片與音訊都會探測一次，把寬、高與時長存進 `articles.attachmentMetadata`（2026-12-18，§5.6、§11 #21、[rumors-api#442](https://github.com/cofacts/rumors-api/issues/442)）。列表卡、時長標示與 LIFF 的呈現還待確認（§11 #8）。GCP 權限已具備（§11 #1）。
 - **已決定：** VIDEO 的 preview 是整支影片的 spritesheet，建立 job 前不需要探測片長、音軌與長寬比（§5.5、§11 #19）。補產只處理有對應文章的檔案，約 2.2 萬個（§11 #18）。AUDIO 不放 preview，也不建立 Transcoder job（§5.2）。
 
 ## 1. 背景與目標
@@ -272,7 +272,7 @@ PoC 的驗收線如下。任何一項不過就改採方案 C（流程見 §7.5�
 
 PoC 結果見 §4.6：前三項通過，抽查沒有黑畫面，sprite 計費等帳單確認。
 
-**觸發方式（已決定，§11 #16）：** rumors-api 在上傳完成後直接呼叫 `createJob`。權限最少，也不必部署新服務，代價是要改上傳流程。呼叫失敗或漏掉的項目，寫 error log 並告警，由人工重跑 §9 的 ensure-variants script 補上（MrOrz，2026-12-01：不做排程掃描）。不採用 GCS 事件經 Eventarc 觸發函式的做法，因為它要多部署一個函式，也需要 Eventarc 與 Cloud Run functions 的權限。
+**觸發方式（已決定，§11 #16）：** rumors-api 在上傳完成後直接呼叫 `createJob`，呼叫前先探測影片方向以決定 sprite 高度（§11 #21）。時機維持在上傳完成時，而不是建立文章時，因為合約 R6（§3）要求「新上傳的檔案要自動產生」，字面上包含查詢時存下、沒有變成文章的檔案（§2.5）。代價是每月的 job 數比文章數多，見 §8.1 H2。權限最少，也不必部署新服務，代價是要改上傳流程。呼叫失敗或漏掉的項目，寫 error log 並告警，由人工重跑 §9 的 ensure-variants script 補上（MrOrz，2026-12-01：不做排程掃描）。不採用 GCS 事件經 Eventarc 觸發函式的做法，因為它要多部署一個函式，也需要 Eventarc 與 Cloud Run functions 的權限。
 
 ### 4.6 PoC 結果（2026-11-21）
 
@@ -321,7 +321,7 @@ PoC 結果見 §4.6：前三項通過，抽查沒有黑畫面，sprite 計費等
 | 變體 | 型態 | 規格 | 對應的 Penpot 位置 |
 | --- | --- | --- | --- |
 | `jpg240h0000000000.jpeg`（THUMBNAIL） | 靜態 JPEG | 高 240 px，等比縮放，不放大，品質比照現有 IMAGE 的 `jpg240h`。由 Transcoder 的 `spriteSheets` 在固定時間點取一幀（起始值 1 秒，影片更短時取第一幀），無法自動避開黑畫面（§4.1） | 列表卡 120 × 120（2 倍螢幕 240 × 240）。前端用 `object-fit: cover` 裁成方形，與 IMAGE 的處理一致 |
-| `sprite180h0000000000.jpeg`（PREVIEW） | 靜態 JPEG spritesheet，沒有聲音 | 從整支影片平均取 12 幀，排成 4 × 3。每格高 180 px，寬度依原片比例計算，quality 80。直式 9:16 約 400 × 540，橫式 16:9 約 1280 × 540。補測的直式樣本為 51 KB（§4.6）。格數與尺寸已由設計師確認（2026-12-02，§5.5） | 訊息頁欄寬 658、手機 303。詳情頁的呈現見 §5.5 |
+| `sprite0000000000.jpeg`（PREVIEW） | 靜態 JPEG spritesheet，沒有聲音 | 從整支影片平均取 12 幀，排成 4 × 3，quality 80。每格高度依方向而定：橫式 180 px，直式與正方形 290 px；探測失敗時用 180。寬度依原片比例計算。橫式 16:9 約 1280 × 540，直式 9:16 約 652 × 870。實測大小：橫式 180 中位數 100 KB、最大 173 KB，直式 290 中位數 107 KB、最大 167 KB（§5.6）。格數由設計師確認（2026-12-02，§5.5），高度在 2026-12-18 決定（§5.6）。檔名不含高度，因為高度隨影片而變 | 訊息頁欄寬 658、手機 303。詳情頁的呈現見 §5.5 |
 
 變體名稱就是 Transcoder 的輸出檔名，命名方式見 §5.4。
 
@@ -364,7 +364,7 @@ LINE bot 維持現狀：聊天室的候選訊息因為 `THUMBNAIL` 是 `null`，
 ```
 production/video/<hash>/original
 production/video/<hash>/jpg240h0000000000.jpeg
-production/video/<hash>/sprite180h0000000000.jpeg
+production/video/<hash>/sprite0000000000.jpeg
 ```
 
 附帶的 `discard.mp4` 在 job 成功後刪除，不留在這個目錄（§7.1）。
@@ -383,13 +383,13 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 
 影響：
 
-- **不需要探測片長、音軌與長寬比。** 不剪輯就不會發生剪輯終點超過片長的失敗。job 不宣告音訊串流，沒有音軌的影片也不會失敗。sprite 只填高度即可（§4.6 補測）。原本 §11 #19 的探測問題因此不存在。
+- **不需要探測片長、音軌與長寬比。** （長寬比後來改為要探測，用來依方向決定 sprite 高度，見 §5.6、§11 #21。片長與音軌仍不影響 job 設定。）不剪輯就不會發生剪輯終點超過片長的失敗。job 不宣告音訊串流，沒有音軌的影片也不會失敗。sprite 只填高度即可（§4.6 補測）。原本 §11 #19 的探測問題因此不存在。
 - **費用依片長計算。** sprite 的 `startTimeOffset`、`endTimeOffset` 與 `totalCount` 都以輸出的時間軸為準，所以 sprite 要涵蓋整支影片，附帶的 mp4 就必須是整支影片，無法靠剪短影片串流壓低費用。補產約 US$636，每月約 US$10（§8.3）。
 - **LINE bot 要修改。** LIFF 文章頁以 `<video controls>` 播放 VIDEO 的 `PREVIEW`（§2.6），PREVIEW 改為 JPEG 後無法播放，所以 LIFF 文章頁改為以 `<img>` 顯示 spritesheet。LIFF 經 LINE bot server 以 `x-app-secret` 呼叫 rumors-api，rumors-api 看到的是 LINE bot 的 `appId`，而 `attachmentUrl` 只對 `WEBSITE` 回傳 ORIGINAL，這個條件不變。AUDIO 的 LIFF 文章頁維持現狀，不放 PREVIEW，使用者改看逐字稿。
 - **文章詳情頁的呈現已由設計師決定（2026-12-02）。** 12/01 的第一版是一次只顯示一格、hover 時輪播。MrOrz 認為一次看到多格比較有用：查核者能很快認出看過的影片，也能看到大量直式影片排開的樣子。12/02 在 Discord 討論後改為整張網格，取代第一版。前端的互動細節（鍵盤操作、提示的無障礙設定）在 cofacts.ai 實作時處理，本文記錄結論：
-  - 格數與尺寸：12 格（4 × 3）、每格高 180 px 照用，job 設定因此定案。
+  - 格數與尺寸：12 格（4 × 3）、每格高 180 px 照用，job 設定因此定案。每格高度後來在 2026-12-18 改為依方向分組（§5.6）。
   - 未登入的 VIDEO：顯示整張格狀 spritesheet，不放播放鍵或任何圖示。桌機 4 欄，手機 2 欄（4 欄在手機上每格太小）；直式影片在手機可維持 4 欄，依實際畫面調整。點擊或輕點格子時，在游標或手指旁出現「登入後即可播放完整影片」的提示，約 2 秒後消失，不附按鈕，螢幕閱讀器要能唸出（`aria-live`）。替代文字為「影片畫面總覽，共 12 格」。
-  - 已登入的 VIDEO：播放器自己佔一行放在最上面，格狀 spritesheet 放在下面，讓查核者快速確認是不是看過的影片。播放器封面用 thumbnail，`preload` 設為 `none`，按播放才下載原檔。點格子跳到該時間點需要影片時長，等時長的做法確定後再加。
+  - 已登入的 VIDEO：播放器自己佔一行放在最上面，格狀 spritesheet 放在下面，讓查核者快速確認是不是看過的影片。播放器封面用 thumbnail，`preload` 設為 `none`，按播放才下載原檔。點格子跳到該時間點需要影片時長，時長已存在 `articles.attachmentMetadata.duration`（§11 #21），前端可以接著做。
   - 未登入的 AUDIO：顯示播放器，整個設為 50% 透明且不能操作（與設計系統的停用狀態一致）。播放器中央疊一個鎖頭圖示與「登入後收聽」，這段文字不跟著變淡，底色用卡片底色。點擊播放器時出現「登入後即可收聽完整語音」的提示，約 2 秒後消失。下方顯示逐字稿；沒有逐字稿時顯示「這則語音訊息還沒有逐字稿，登入後可收聽原檔」（§5.2）。
   - 前端要把 spritesheet 切成格子，格寬與格高可由圖片尺寸除以 4 與 3 得到，不需要 API 另外回傳。
 
@@ -413,7 +413,9 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 
 ### 5.6 sprite 解析度與檔案大小實驗（2026-12-18）
 
-§5.1 的 sprite 是 4 × 3、每格高 180、quality 80。backfill 之後很難改，所以要在 backfill 前，用真實轉檔確認夠不夠用。
+實驗當時 §5.1 的 sprite 是 4 × 3、每格高 180、quality 80。backfill 之後很難改，所以要在 backfill 前，用真實轉檔確認夠不夠用。
+
+**結論（2026-12-18）：** 依方向分組，橫式每格高 180，直式與正方形 290。這是下面唯一能同時讓直式手機達 2x、橫式最大值在 200 KB 內的組合。建立 job 前用 mediainfo.js 探測方向，探測失敗時用 180，記 error log 並回報 Rollbar，不擋上傳（§11 #21）。
 
 **目前的實測（真實 Transcoder 轉檔，3 支 production 影片，各一個 job 輸出 5 組 sprite）：**
 
@@ -464,7 +466,7 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 
 1. 手機直式 4 欄時每格約 74 CSS px，現在每格寬約 100 px，約 1.35 倍，畫面偏軟。提高到 240 高改善多少？（直式 240/70 約 52 到 68 KB。）
 2. 橫式要不要壓到約 100 KB？180/60 是 103 KB，肉眼差異多大？
-3. 橫直是否分組設定高度？`spriteHeightPixels` 一個 job 只能設一個值，分組要先知道長寬比，與 §5.5「不需探測」互相抵觸（§11 #21）。
+3. 橫直是否分組設定高度？`spriteHeightPixels` 一個 job 只能設一個值，分組要先知道長寬比，與 §5.5「不需探測」互相抵觸（§11 #21）。**已決定分組，見上方結論。**
 4. 桌機與手機是否值得做兩個變體？桌機 2x 的橫式要到約 430 KB。
 
 倍率是 sprite 每格像素寬除以版面每格 CSS 寬。版面寬度以 §2.4 的 Penpot 為準，實驗前要與設計師核對。
@@ -544,7 +546,8 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
 ```
 使用者上傳
   → rumors-api：media-manager 寫 temp/…/original，算 hash 後 move 到 production/<video|audio>/<hash>/original
-  → rumors-api 在上傳完成後呼叫 createJob（§4.5）
+  → rumors-api 在上傳完成後，用 mediainfo.js 以 range 讀取探測影片方向，再呼叫 createJob（§4.5、§11 #21）
+  → 建立文章時，再探測一次，把寬、高與時長存進 articles.attachmentMetadata（§11 #21）
   → 建立 job 前先檢查變體是否已存在，存在就跳過
   → Transcoder job
       輸入：gs://…/production/video/<hash>/original
@@ -554,7 +557,7 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
 
 幾個細節：
 
-- **job 設定：** 一個 H.264 視訊串流 mux 成 `discard.mp4`，加上兩個 sprite：thumbnail 與 preview。不設 `editList`，不宣告音訊串流，尺寸只填高度，所以建立 job 前不需要探測影片（§4.6 補測）。AUDIO 不建立 job（§5.2）。
+- **job 設定：** 一個 H.264 視訊串流 mux 成 `discard.mp4`，加上兩個 sprite：thumbnail 與 preview。不設 `editList`，不宣告音訊串流，尺寸只填高度（§4.6 補測）。preview 的高度依探測到的方向決定（§5.6）。AUDIO 不建立 job（§5.2）。
 
   ```json
   {
@@ -567,7 +570,7 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
     "spriteSheets": [
       {"filePrefix": "jpg240h", "format": "jpeg", "spriteHeightPixels": 240, "quality": 80,
        "totalCount": 1, "startTimeOffset": "1s", "endTimeOffset": "2s"},
-      {"filePrefix": "sprite180h", "format": "jpeg", "spriteHeightPixels": 180, "quality": 80,
+      {"filePrefix": "sprite", "format": "jpeg", "spriteHeightPixels": 180 或 290, "quality": 80,
        "columnCount": 4, "rowCount": 3, "totalCount": 12}
     ]
   }
@@ -619,9 +622,9 @@ PoC 未達標時，產生端換成 Cloud Run 上的 ffmpeg，其他部分（變�
 | # | 假設 | 來源 |
 | --- | --- | --- |
 | H1 | 既有 VIDEO 21,598、AUDIO 324 | §2.5 |
-| H2 | 每月新增約 330 支 VIDEO、16 個 AUDIO（取近 365 天的平均，偏保守） | §2.5 |
+| H2 | 每月新增約 330 支 VIDEO、16 個 AUDIO（取近 365 天的平均，偏保守）。這是文章數；job 在上傳完成時建立（§4.5），查詢時存下、沒變成文章的影片也會產生，所以實際的 job 數約為文章數的兩倍 | §2.5（GCS 影片原檔約 4 萬個，文章約 2.16 萬篇） |
 | H3 | VIDEO 平均長度 117 秒（約 1.96 分鐘）。方案 A 依整支影片計費（§5.5），方案 B 的儲存費也依片長計算 | 隨機抽樣 300 支實測（§2.5）。方案 B 的表格仍以 1／3／5 分鐘三種情境表示 |
-| H4 | VIDEO preview（spritesheet）約 150 KB、thumbnail 約 15 KB（取上限）。AUDIO 不產生變體 | thumbnail 為 PoC 實測。spritesheet 實測（§5.6，2026-12-18）：橫式 150 KB，直式 41 到 54 KB，與估計相符（§4.6 的 PoC 只測了一支直式，51 KB） |
+| H4 | VIDEO preview（spritesheet）約 150 KB、thumbnail 約 15 KB（取上限）。AUDIO 不產生變體 | thumbnail 為 PoC 實測。spritesheet 依方向分組後實測（§5.6，2026-12-18）：橫式 180 中位數 100 KB、最大 173 KB，直式 290 中位數 107 KB、最大 167 KB。兩者的中位數都低於 150 KB，所以 150 KB 仍是偏高的估計，§8.5 的金額不變 |
 | H5 | 方案 C 每支處理 30／60／180 秒，2 vCPU、2 GiB | 假設，待 PoC 驗證 |
 | H6 | 傳輸以 US$0.12 / GiB 估算 | 官方 Premium Tier 網際網路傳出，到亞洲（韓國與印尼除外），1 GiB 到 1,024 GiB 區間 |
 | H7 | 實際請求量（列表曝光、preview 播放次數） | **查不到，待確認**。以單位成本表示，不假設總量 |
@@ -661,6 +664,8 @@ Cloud Run 這裡取依請求計費的單價（比 Job 與依實例計費的 US$0
 | A | 330 × 1.96 分鐘 × US$0.015 = **約 US$10** |
 | C | 330 × 每支成本 = 30／60／180 秒情境分別約 **US$0.52／1.0／3.1** |
 
+以上以文章數計。job 在上傳完成時建立，沒變成文章的影片也會產生（§4.5、H2），所以方案 A 實際約為兩倍，每月約 US$20。
+
 ### 8.4 方案 B 的儲存費
 
 儲存費以整個影片庫的總分鐘數計價，每 1,000 分鐘 US$5 每月：
@@ -688,7 +693,7 @@ signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響�
 
 | 方案 | 補產（一次性） | 每月固定成本 | 備註 |
 | --- | --- | --- | --- |
-| A | 約 US$636 | 約 US$10（儲存費可忽略） | sprite 不另計費（§11 #4） |
+| A | 約 US$636 | 約 US$10（以文章數計）。涵蓋沒變成文章的影片時約 US$20（H2）。儲存費可忽略 | sprite 不另計費（§11 #4） |
 | B | 0 | US$110 到 540 加播放費 | 持續增加 |
 | C | US$34 到 206 | 約 US$1.6 到 4.3（轉檔 0.55 到 3.3 加儲存 1） | 處理時間待實測。未計入 Eventarc、Pub/Sub、Artifact Registry 的費用，量級預期很小，待確認 |
 
@@ -699,7 +704,9 @@ signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響�
 寫一支可重複執行的 script「ensure variants」，放在 rumors-api 的 `src/scripts/`，沿用 [`backfillVertexEmbeddings.ts`](https://github.com/cofacts/rumors-api/blob/9f1cde8/src/scripts/migrations/backfillVertexEmbeddings.ts) 的模式（`getAllDocs` scroll、`cli-progress`、`--limit`、`--concurrency`、`--from`、指數退避重試）。
 
 1. 以 scroll 走訪 `articles` 中 `articleType` 為 VIDEO、`status` 為 `NORMAL` 的文件。AUDIO 沒有變體，不需要走訪（§5.2）。BLOCKED 的文章不補產，沒有變體時 resolver 回傳 `null`，維持現狀（§6.5）。
-2. 對每個 `attachmentHash` 呼叫 `mediaManager.get()`，檢查缺少哪些變體。
+2. 對每個 `attachmentHash` 呼叫 `mediaManager.get()`，檢查缺少哪些變體。preview 高度讀文章已存的 `attachmentMetadata`，這支 script 不探測。沒有 `attachmentMetadata` 的文章先跳過，計為 `no-metadata`。有 `error` 但沒有寬高的，用 180。
+
+**補產分兩段（2026-12-18）：** 先跑 `fillAttachmentMetadata`，對所有有文章的圖片、影片與音訊補 `attachmentMetadata`，已有 `error` 的不再探測。再跑上面的 ensure-variants，依已存的方向建 job（§11 #21）。
 3. 讀取該項目的 job 紀錄（§7.2），依 §7.3 的規則更新狀態。執行中或已標記失敗的項目略過。讀到 job 成功時，刪除附帶的 `discard.mp4`（§7.1）。
 4. 對其餘缺少變體的項目建立 Transcoder job，並寫入 job 紀錄。
 5. 輸出結果 JSONL（新建、略過、成功、失敗），讓失敗項目可以只重跑那一批。
@@ -750,12 +757,16 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 ## 10. rumors-api 的變更範圍
 
-主要動 `Article.attachmentUrl` 與周邊。由 rumors-api 直接呼叫 `createJob`（§4.5），所以上傳流程也要改。
+主要動 `Article.attachmentUrl` 與周邊。由 rumors-api 直接呼叫 `createJob`（§4.5），所以上傳流程也要改，建立文章的流程則多一步探測。另外 rumors-db 的 `articles` 要加 `attachmentMetadata` 並升版（§11 #21）。
 
 | 檔案 | 變更 |
 | --- | --- |
-| `src/util/mediaManager.js` | 新增常數 `VIDEO_THUMBNAIL`（`jpg240h0000000000.jpeg`）、`VIDEO_PREVIEW`（`sprite180h0000000000.jpeg`），值為 §5.4 的變體名稱（Transcoder 的輸出檔名）。AUDIO 沒有變體 |
-| `src/graphql/util.js` 的 `onUploadStop` | VIDEO 上傳完成後呼叫 `createJob`，失敗只寫 log，不影響上傳結果。新增 `@google-cloud/video-transcoder` 依賴 |
+| `src/util/mediaManager.js` | 新增常數 `VIDEO_THUMBNAIL`（`jpg240h0000000000.jpeg`）、`VIDEO_PREVIEW`（`sprite0000000000.jpeg`），值為 §5.4 的變體名稱（Transcoder 的輸出檔名）。AUDIO 沒有變體 |
+| `src/graphql/util.js` 的 `onUploadStop` 與 `src/util/videoVariants.js` | VIDEO 上傳完成後先探測方向，再呼叫 `createJob`，失敗只寫 log，不影響上傳結果。新增 `@google-cloud/video-transcoder` 依賴 |
+| `src/graphql/mutations/CreateMediaArticle.js` | 建立新文章時，圖片、影片與音訊都探測一次，以 `client.update` 加 `retry_on_conflict` 寫入 `attachmentMetadata`。失敗不影響建立文章 |
+| `src/scripts/replaceMedia.js` | 換檔後重新探測，並換掉 `attachmentMetadata`。新影片的 job 由上傳流程建立 |
+| `src/util/mediaMetadata.js`（新增） | 用 mediainfo.js 以 GCS range 讀取檔頭，取寬、高（影片 Rotation 為 90 或 270 時對調）與 `General.Duration`（轉成整數毫秒）。上傳、建立文章與 §9 的 script 共用。新增 `mediainfo.js` 依賴 |
+| `src/graphql/models/AttachmentMetadata.js`（新增） | GraphQL 的 `Article.attachmentMetadata { width, height, duration, error { code } }`。`error.message` 可能含內部細節，不開放 |
 | `src/graphql/models/Article.js` | `attachmentUrl` 改以 `${articleType}_${variant}` 查表（如同 #334）。`PREVIEW` 與 `THUMBNAIL` 的 GraphQL 描述改成涵蓋 VIDEO，註明 VIDEO 的 PREVIEW 是 JPEG spritesheet（4 × 3），AUDIO 回傳 `null` |
 | 同上 | **只在變體檔案存在時才回傳 URL，否則回傳 `null`。** resolver 目前只從 context 取 `user`，要多取 `loaders`。 目前 resolver 不檢查檔案是否存在。VIDEO 的變體會晚於 original 才出現，簽出不存在的 URL 會得到 404 |
 | `src/graphql/dataLoaders/`（新增 factory，並在 `index.ts` 註冊） | 檢查檔案存在的方式：用 DataLoader 批次，key 為 `attachmentHash + variant`，只在單一 request 內去重。rumors-api 的 DataLoader 本來就是每個 request 新建一份（`src/contextFactory.ts`），所以不另做跨 request 的快取，狀態仍以 GCS 為準。GCS 的 metadata 讀取是 Class B 操作，US$0.0004 / 1,000 次。**這項是必要的。** 網站可以用 `<img onerror>` 退回 placeholder，但 LINE bot 的 Flex Message 沒有這種機制，URL 指向不存在的檔案時聊天室會出現破圖（§2.6）。壞檔永遠不會有變體，所以這不只是產生期間的短暫問題 |
@@ -789,12 +800,12 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 13 | 方案 B 的 token 能否限縮成只能存取 thumbnail、是否支援純音訊、靜態縮圖是否計費 | 方案 B 的存取控制與成本 | 實作者（Cloudflare 文件或試用帳號） | 否 |
 | 14 | job 設定與 script 放在哪裡、在哪裡跑 | **已決定（MrOrz，2026-12-01）：** script 放 rumors-api 的 `src/scripts/`，與 backfill embedding 放一起，不做排程。仍待確認：由誰在哪個環境手動執行，以及 job 設定檔的位置（§9.1） | MrOrz | 否 |
 | 15 | 合約驗收標準是否要求 AUDIO thumbnail 由檔案產生，或前端圖示即可 | **已決定：** 回傳 `null`、由前端顯示圖示即可，不需要波形圖。§4.5 維持方案 A | | 否 |
-| 16 | 觸發方式：rumors-api 直接呼叫 `createJob`，或 Eventarc 加函式 | **已決定：** rumors-api 在上傳完成後直接呼叫 `createJob`，漏掉的由 ensure-variants script 補上（§4.5） | | 否 |
+| 16 | 觸發方式：rumors-api 直接呼叫 `createJob`，或 Eventarc 加函式 | **已決定：** rumors-api 在上傳完成後直接呼叫 `createJob`，漏掉的由 ensure-variants script 補上（§4.5）。時機依合約 R6 維持在上傳完成時，查詢時存下、沒變成文章的影片也會產生（2026-12-18 確認） | | 否 |
 | 17 | 封鎖的文章是否仍能經由 API 查到 `attachmentUrl`；VIDEO preview 是否需要比 IMAGE 更嚴的下架處理 | **已釐清：** 查得到，與 IMAGE 現況相同，§6.5 沿用 IMAGE 的做法。BLOCKED 的文章不補產 | | 否 |
 | 18 | 補產範圍：只補有對應文章的檔案，或 bucket 裡所有 `original`。GCS 原檔數約為文章數的 2 到 4 倍（§2.5） | **已決定（2026-11-24）：** 只補有對應文章的檔案，約 2.2 萬個，VIDEO 約 US$162。多出來的原檔是查詢時存下的上傳（§2.5） | | 否 |
-| 19 | 建立 job 前如何取得片長與有無音軌 | **已解決：** PoC 發現剪輯終點超過片長，或沒有音軌卻宣告音訊串流時，job 會失敗（§4.6）。改為整支影片的 spritesheet 後（§5.5），job 不剪輯、不宣告音訊串流，sprite 也只填高度（2026-11-27 補測），所以不需要探測。**若日後依橫直分組設定 sprite 高度，這個結論不再成立，見 #21** | | 否 |
+| 19 | 建立 job 前如何取得片長與有無音軌 | **已解決：** PoC 發現剪輯終點超過片長，或沒有音軌卻宣告音訊串流時，job 會失敗（§4.6）。改為整支影片的 spritesheet 後（§5.5），job 不剪輯、不宣告音訊串流，sprite 也只填高度（2026-11-27 補測），所以不需要探測。**2026-12-18 起改為依橫直分組設定 sprite 高度，所以要探測長寬比，見 #21。片長與音軌仍不需要探測** | | 否 |
 | 20 | 是否讓 LINE bot 取得 ORIGINAL | **已決定：不開放（MrOrz，2026-12-01）。** LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀並改看逐字稿。`attachmentUrl` 的 `appId` 條件不變，也就沒有額外的原檔傳輸費（§5.5） | MrOrz | 否 |
-| 21 | **未決：** 建立 job 前是否探測影片方向（橫式或直式）。這是「sprite 高度依橫直分組」的前提；是否分組、各用多少高度尚未決定（§5.6）。若不分組，用單一高度，就不需要探測，§5.5 與 #19 的結論不變。若分組，§5.5「不需探測」、#19 與 §5.1 的 job 設定都要改寫，job 設定也要變成依方向產生，PREVIEW 的檔名要改成不含高度（目前是 `sprite180h…`）。可選做法：(a) 用 JS 套件 mediainfo.js（npm 套件約 4.5 MB，WASM）在 rumors-api 內讀影片檔頭。它可以用 GCS 的 range 讀取，不必下載整支影片；2026-12-18 以 20 支 production 影片測試，寬高與 ffprobe 20 支全部一致。(b) 在 rumors-api 的容器映像裝 ffmpeg 以取得 ffprobe（以 Alpine 套件索引算出，映像約增加 125 MB，未實際 build）。格式支援最完整，但 R1（§3）規定 API server 內不得跑 ffmpeg，ffprobe 只讀檔頭、不轉檔，是否算在 R1 之內要由維護者判斷。(c) 不探測：單一高度。探測失敗時的退路（例如退回橫式高度，並記 error log 與 Rollbar）也要一併決定。 | 決定 sprite 高度能否依方向分組（§5.6），與是否新增相依套件或映像大小 | rumors-api 維護者 | 否，但要在 backfill 前決定 |
+| 21 | 建立 job 前是否探測影片方向（橫式或直式） | **已決定（2026-12-18，[rumors-api#442](https://github.com/cofacts/rumors-api/issues/442)）：** 用 mediainfo.js（npm 套件約 4.5 MB，WASM）在 rumors-api 內以 GCS range 讀取檔頭，不必下載整支檔案。上傳完成時探測影片方向，決定 sprite 高度（§5.6）；探測失敗時用橫式高度 180，記 error log 並回報 Rollbar，不擋上傳。建立文章時，圖片、影片與音訊都再探測一次，存進 `articles.attachmentMetadata`：`width`、`height`（圖片與影片，整數像素）、`duration`（影片與音訊，整數毫秒，與 Gemini embedding 設計文件的 `mediaDuration` 一致）。MrOrz 提議存下來，避免只探測不存。**失敗的記法：** 檔案本身的問題（`UNRECOGNIZED_FORMAT`、`NO_MEDIA_TRACK`、`MISSING_DIMENSIONS`、`MISSING_DURATION`、`PARSE_FAILED`）存成 `error { code, message }`，讀到一半的值照存，補產跳過。讀 GCS 失敗這類暫時的問題不寫入，補產下次重試。欄位不存在就代表還沒探測。GraphQL 只開放 `error.code`。**驗證：** 24 支 production 影片的寬高與 ffprobe 全部一致，`General.Duration` 有 23 支差距在 0.001 秒內；圖片 60 張寬高全部一致；音訊 10 個長度全部一致。production 掃描 2,400 支影片都沒有旋轉資訊。合成影片顯示 mediainfo.js 回傳的寬高是旋轉前的值，Rotation 的方向與 ffprobe 相反（ffprobe 90 對應 mediainfo 270），所以規則是 Rotation 為 90 或 270 時對調寬高，不看正負號。目前上傳都來自 LINE，LINE 會先轉正；保留這條規則是為了日後的其他來源。**未採用：** 在容器映像裝 ffmpeg 取得 ffprobe，映像約增加 125 MB，且與 R1（§3）衝突；單一高度，無法同時滿足直式清晰度與橫式檔案大小（§5.6） | | 否 |
 
 **已辨識的風險：**
 
