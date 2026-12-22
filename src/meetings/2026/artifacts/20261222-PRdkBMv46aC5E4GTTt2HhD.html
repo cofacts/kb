@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigator 換 Haiku 實驗：第二輪</title>
+<meta name="claude:search" content="第二輪實驗報告：比較 cofacts.ai investigator 現行 Gemini 3 Flash 加 Google 搜尋（S0），與 Claude Haiku 5.5 加原生引用搭配 Octen（S3）或 Jina（S4）。內容有建議、總表、引用與原頁是否相符、整題盲測排名、沒有出處的文字、對最後查核回應的幫助、第一次搜尋比較、連結有效性、成本與時間、Haiku 的 prompt 與兩種搜尋工具定義、評審可信度、未解問題、方法與花費，以及 50 個案例的逐案並排比較。深綠色開頭，下方為白底的表格和長條圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1714);--ink:light-dark(#14211d,#e8efe9);--mute:light-dark(#56645f,#9fb0a8);--line:light-dark(#d9e2dd,#23332d);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--soft:light-dark(#f2f7f0,#14231e);--bar:light-dark(#00463c,#5fbf9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans TC",sans-serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.1}
+h2{font-size:clamp(22px,2.6vw,30px);margin-top:0}
+h3{font-size:18px;margin-top:1.4em}
+p,li{max-width:72ch}
+a{color:inherit}
+code{font-size:.9em;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--g);color:#fff}
+.hero p{color:#d6e8e0}
+.hero .lead{font-size:18px;max-width:64ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid #2f6b5f;margin-top:28px}
+.figs div{padding:14px 14px 4px 0}
+.figs b{display:block;font:700 clamp(24px,3.2vw,36px)/1.05 "Inter Tight",sans-serif;color:var(--lime)}
+.figs span{font-size:13px;color:#cfe3da}
+
+.chart{background:#0a3a32;padding:20px;border-radius:6px}
+.chart h3{margin:0 0 4px;color:#fff;font-size:17px}
+.chart small{color:#b7d3c8;font-size:13px}
+.row{margin:14px 0 0}
+.row .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#e6f5c8}
+.bar{display:flex;height:22px;border-radius:3px;overflow:hidden;margin-top:4px;background:#163f37}
+.bar i{display:block;height:100%}
+.s{background:var(--lime)}.p{background:#8fb8a8}.n{background:var(--coral)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#cfe3da;margin-top:12px}
+.key em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.key em::before{content:"";width:12px;height:12px;border-radius:2px;background:var(--c)}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px;position:relative}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--ink)}
+.rec{border-left:4px solid var(--g);padding:4px 0 4px 18px;margin:18px 0}
+:root[data-theme=dark] .rec{border-color:#5fbf9f}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.win{font-weight:700}
+.bad{color:var(--coral);font-weight:600}
+.alt{background:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:8em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+#month .hb,#costb .hb{grid-template-columns:9.5em minmax(0,1fr) 4.5em}#costb .note{margin-left:10.5em!important}
+.hb .t{height:16px;background:var(--soft);border-radius:2px;overflow:hidden;display:flex}
+.alt .hb .t{background:light-dark(#e2ebe4,#1c2e28)}
+.hb .t i{display:block;height:100%;background:var(--bar)}
+.hb .t i.o{background:var(--coral)}.hb .t i.m{background:#8fb8a8}.hb .t i.k{background:#8a9a94}
+.note{font-size:14px;color:var(--mute)}
+ol li,ul li{margin:.35em 0}
+pre.pr{white-space:pre-wrap;background:var(--soft);padding:12px 14px;border-radius:4px;font-size:13.5px;line-height:1.55;max-height:30em;overflow:auto}
+.alt pre.pr{background:var(--bg)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.cf{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cf input,.cf select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.cf input{flex:1 1 220px}
+#ctab tr{cursor:pointer}#ctab tr:hover td{background:var(--soft)}#ctab tr.on td{background:var(--soft);font-weight:600}
+.alt #ctab tr:hover td,.alt #ctab tr.on td{background:var(--bg)}
+#ctab td button{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:3px}
+#ctab td button:focus-visible,.cnav button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.vc{display:inline-block;font-size:12px;padding:0 6px;border-radius:9px;margin:1px 2px 1px 0;white-space:nowrap}
+.v-supported,.v-answered,.v-r1{background:#e6f5c8;color:#1f4b17}.v-partial,.v-not_found,.v-r2{background:#e8ece9;color:#3c4a44}.v-not_supported,.v-missed,.v-r3{background:#ffe3de;color:#8a2a1c}.v-cannot_judge,.v-null{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+#cd{margin-top:22px;border-top:3px solid var(--ink);padding-top:16px}
+.cnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cnav button{font:inherit;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.inp{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);padding:12px 14px;border-radius:4px;font-size:15px;max-height:22em;overflow:auto}
+.sbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(265px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;margin-top:14px}
+.sut{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--bg)}
+.sut h4{margin:0 0 6px;font:700 16px/1.3 "Inter Tight","Noto Sans TC",sans-serif}
+.sut .mt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.sut ol,.sut ul{padding-left:1.2em;margin:.3em 0}.sut li{font-size:14px;margin:.45em 0}
+.sut .pb{display:block;color:var(--mute);font-size:13px}
+.rep{white-space:pre-wrap;font-size:14px;line-height:1.6;max-height:28em;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+.srcl{font-size:13px;padding-left:1.6em;max-height:16em;overflow:auto}.srcl a{overflow-wrap:anywhere}
+.k-tw{color:#1f6b55;font-weight:600}:root[data-theme=dark] .k-tw{color:#7fd6b3}
+summary{cursor:pointer;min-height:32px;font-weight:600;font-size:14px}
+#cload{font-size:14px;color:var(--mute)}
+.sq td{font-size:14px}
+.err td{font-size:14px}
+.v-r2{background:#eef5e0;color:#2f4a24}.v-r3{background:#e8ece9;color:#3c4a44}.v-r4{background:#ffe3de;color:#8a2a1c}
+section .row .lab,.alt .row .lab{color:var(--ink)}section .row .bar{background:var(--bg)}
+.hero .row .lab{color:#e6f5c8}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+<div class="in grid">
+<div>
+<h1>第二輪：四套 investigator 並排盲測，Gemini 4 Hydrogen 答得最完整，Haiku 的引用最準也最便宜</h1>
+<p class="lead">同一批 50 題 production investigator 任務，比四套系統：<b style="color:#fff">S0</b> 現行 Gemini 3 Flash + Google 搜尋，<b style="color:#fff">S0H</b> Gemini 4 Hydrogen + Google 搜尋（同一份 production prompt，只換模型），<b style="color:#fff">S3</b> Haiku 5.5 + Octen，<b style="color:#fff">S4</b> Haiku 5.5 + Jina。S3、S4 用 Claude 原生引用：搜尋結果以 <code>search_result</code> 區塊傳給模型，回應裡每段引用都帶逐字引文。</p>
+<p class="lead"><b style="color:#fff">建議：換掉 S0。品質優先選 S0H，成本和引用精確度優先選 S3。</b>S0H 在四份並排盲測中排第一 <span data-v="h1"></span>／50 題，改動也最小（只換模型名稱）；但引用只有 <span data-v="hsup"></span> 的句子完全被原頁支持，以 11 月的量每月約 <span data-v="hmon"></span>。S3 排第二，引用 <span data-v="s3sup"></span> 對得上，每月約 <span data-v="s3mon"></span>。</p>
+<div class="figs" id="figs"></div>
+</div>
+<div class="chart" aria-label="四套系統的句子與原頁相符比例">
+<h3>寫出來的句子，引用的網頁真的這樣說嗎？</h3>
+<small>Opus 評審，盲測。S0、S0H：每題抽 10 個 grounding support，讀它指向的網頁。S3／S4：全部 support，句子被逐字引文支持，而且引文確實在原頁上。只計可判斷的項目。</small>
+<div id="bars"></div>
+<div class="key"><em style="--c:var(--lime)">完全支持</em><em style="--c:#8fb8a8">部分支持</em><em style="--c:var(--coral)">不支持</em></div>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="章節">
+<a href="#rec">建議</a><a href="#table">總表</a><a href="#faith">引用對不對</a><a href="#whole">整題比較</a><a href="#uncited">沒有出處的文字</a><a href="#final">對最後回應的幫助</a><a href="#fs">第一次搜尋</a><a href="#links">連結</a><a href="#cost">成本與時間</a><a href="#prompts">Prompt 與工具</a><a href="#judges">評審可信度</a><a href="#open">未解問題</a><a href="#method">方法與花費</a><a href="#cases">逐案比較</a>
+</nav>
+
+<section class="band" id="rec"><div class="in">
+<h2>建議：換掉 S0；品質優先選 S0H，成本和引用精確度優先選 S3</h2>
+<div class="cols">
+<div>
+<p><b>S0 該換掉。</b>四份報告並排盲測，S0 在 50 題中有 <span data-v="s0last"></span> 題排最後。它每篇平均有 <span data-v="overS0"></span> 句超出來源的推論或評論，<span data-v="missS0"></span> 的子問題沒回答或沒附出處，抽查的句子只有 <span data-v="s0sup"></span> 完全被引用的網頁支持。</p>
+<p><b>S0H 和 S3 是兩個方向。</b></p>
+<ul>
+<li><b>S0H 答得最完整。</b>兩兩比較勝 S3 <span data-v="h_s3"></span>／50 題。子問題有出處地回答 <span data-v="saS0H"></span>（S3 <span data-v="saS3"></span>，S3 常明說找不到），最後查核回應用到的關鍵事實找到 <span data-v="ffS0H"></span>（S3 <span data-v="ffS3"></span>），沒有出處的事實每篇約 <span data-v="ufS0H"></span> 句（S3 約 <span data-v="ufS3"></span> 句）。</li>
+<li><b>S3 的引用最準、最便宜。</b>句子和逐字引文幾乎都對得上（<span data-v="s3sup"></span>，S0H <span data-v="hsup"></span>），verifier 可以簡化；以 11 月的量每月約 <span data-v="s3mon"></span>，S0H 約 <span data-v="hmon"></span>。</li>
+<li><b>S4</b> 是 Haiku 組的第二選擇：比 S3 便宜一半，政府來源比例最高，但排名、權威性與找到的關鍵事實都低於 S3。</li>
+</ul>
+<p>兩者都比 S0 慢：牆鐘時間中位數 S0 <span data-v="wS0"></span> 秒、S3 <span data-v="wS3"></span> 秒、S0H <span data-v="wS0H"></span> 秒。</p>
+</div>
+<div>
+<div class="rec">
+<p><b>選 S0H：上線前要做的事</b></p>
+<ol>
+<li><b>確認 Gemini 4 的 grounding 價格與免費額度。</b>S0H 在 12/18 送出約 1,000 個查詢；看 12/18 的帳單 SKU <code>1DB9-E3DA-3354</code> 有沒有增加這麼多，就知道是不是同一個價格、同一份 5,000 次免費額度。</li>
+<li><b>處理整份被擋的回應。</b>C39 要求「附上原文句子」，Gemini 每次都以 <code>RECITATION</code> 擋掉整份輸出，報告空白。要偵測空回應，改用其他問法或其他系統重試。</li>
+<li><b>保留 verifier。</b>S0H 約 <span data-v="hpart"></span> 的句子只部分被引用的網頁支持。</li>
+</ol>
+<p><b>選 S3：上線前要做的事</b></p>
+<ol>
+<li><b>剝掉報告裡的網址。</b>S3 有 7/50 題在本文寫了網址（多半是請求本身要求附網址）。在 callback 統一剝掉，來源清單由引用產生。</li>
+<li><b>把引用轉成 <code>GroundingMetadata</code> 給 writer。</b>已寫好轉換（<code>to_grounding.py</code>）：每個「網址 × 被引用段落」是一個 <code>retrieved_context</code> chunk，<code>text</code> 是逐字引文。production callback 要改成讀 <code>retrieved_context</code>，並依網址去重。</li>
+<li><b>保留死連結過濾</b>，並處理沒有出處的事實句（writer 端當作未查證）。</li>
+</ol>
+<p>兩條路都建議先 shadow run 1–2 週，看長尾題與錯誤率再切換。</p>
+</div>
+<p class="note">S3 會改到 investigator 的 callback、<code>{content, sources}</code> 的產生方式和 writer 收到的 grounding 格式，屬於 agent contract 的變更，依 repo 的 CLAUDE.md 要問是否寫 ADR（還沒有答覆）。S0H 只換模型名稱，contract 不變。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="table"><div class="in">
+<h2>總表：50 題，同一批任務</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>項目</th><th class="num">S0 Gemini 3 Flash</th><th class="num">S0H Gemini 4 Hydrogen</th><th class="num">S3 Haiku + Octen</th><th class="num">S4 Haiku + Jina</th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+<p class="note">整題的評審指標（排名、子問題、關鍵事實、權威性、越權、沒有出處的事實、對最後回應的幫助）都來自同一次盲測：四份報告並排、去掉名稱、順序打亂，由 Opus 子代理判定。S0 是 production 的輸出：28 題非時效題取 Langfuse 原結果，22 題時效題在 12-17／18 用同一份 production prompt 重跑；S0H、S3、S4 全部在 12-17／18 跑。S4 的搜尋費用以 Jina $0.05／百萬 token 估算；S0、S0H 的「每次成本」含 Google 搜尋每次 $0.014（超過免費額度後的價格）。</p>
+</div></section>
+
+<section class="band" id="faith"><div class="in">
+<h2>引用對不對得上：Haiku 約 98%，S0H 81%，S0 59%</h2>
+<div class="cols">
+<div>
+<h3>S0、S0H：主張 ↔ 原頁（每題抽 10 個 support）</h3>
+<p>Gemini 的 grounding chunk 只有網址和網域，沒有文字，所以只能讓評審讀原頁，找有沒有支持這句的文字。</p>
+<div id="pgbars"></div>
+<p>不支持和部分支持的錯誤類型：</p>
+<div id="pgerr"></div>
+<p class="note">兩者最大宗都是「網頁上找不到」：句子本身常常沒錯，但被對到的那一頁沒有這件事，或只有一部分。S0H 這類錯少很多，但仍有約兩成的句子不是每個部分都在引用的頁面上。</p>
+</div>
+<div>
+<h3>S3、S4：主張 ↔ 逐字引文（全部 support）</h3>
+<p>每個 support 是「一段輸出文字 ＋ 它引用的逐字引文」，評審只看這兩者，判斷引文是否支持那段文字。</p>
+<div id="ce"></div>
+<p>不支持和部分支持的 <span data-v="nerr"></span> 條全部列在下面。兩種模式：S4 把 Jina 截斷的摘要接完（後半句不在引文裡）；S3 在表格或清單裡掛錯引文（例如「台東縣」那格引到台北市的列）。</p>
+<p>先用程式比對句子和引文的數字，被標出的再送評審，被標出的錯誤率遠高於沒被標出的，可以當上線後的低成本檢查：</p>
+<div id="numc"></div>
+<h3>S3、S4：逐字引文 ↔ 原頁</h3>
+<p>引文是搜尋服務給的文字（S3 是 Octen 的 highlight，S4 是 Jina 的 snippet），Claude API 逐字照抄，Haiku 改不了。這裡檢查這段文字是否真的在網頁上。做法分兩步：程式先拿引文和我們重抓的網頁全文逐字比對（4-gram），比不到的再請評審讀網頁判斷。</p>
+<div id="pp"></div>
+</div>
+</div>
+<details style="margin-top:18px"><summary>S3／S4 全部不支持與部分支持的句子（<span data-v="nerr"></span> 條）</summary>
+<div class="scroll"><table class="stack err"><thead><tr><th>案例</th><th>系統</th><th>判定</th><th>類型</th><th>句子</th><th>評審說明</th></tr></thead><tbody id="errt"></tbody></table></div>
+</details>
+<p class="note">S0、S0H 每一條抽查的判定都列在「逐案比較」裡。兩種檢查方式不完全可比：S3／S4 的檢查較嚴，句子要被逐字引文支持，引文也要在原頁上。</p>
+</div></section>
+
+<section class="band alt" id="whole"><div class="in">
+<h2>整題比較：四份報告並排盲測，S0H 排第一 <span data-v="h1"></span> 題</h2>
+<div class="cols">
+<div>
+<p>評審先從請求拆出 2–8 個子問題，再看四份匿名報告（順序隨機，引用統一改成「[n] ＋ 來源清單」），逐項判斷後排名。</p>
+<h3>排名</h3>
+<div id="rk"></div>
+<h3>子問題</h3>
+<div id="sq"></div>
+<p class="note">「漏掉」包括沒回答，以及回答了但沒附出處。S3、S4 找不到時會明說，S0 則多半漏掉不提。</p>
+</div>
+<div>
+<h3>關鍵事實、權威性、越權</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>項目</th><th class="num">S0</th><th class="num">S0H</th><th class="num">S3</th><th class="num">S4</th></tr></thead><tbody id="wt"></tbody></table></div>
+<p class="note">關鍵事實＝這份報告裡，決定請求所問主張真假的事實（評審挑最多 5 個）。越權＝超出來源所說的推論、評論或結論（評審逐字摘出）。權威性對 S0、S0H 較吃虧：它們的來源清單只有網域、沒有頁面標題，S3、S4 則有完整標題。</p>
+<h3>兩兩比較（50 題）</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>列排在欄前面的題數</th><th class="num">S0</th><th class="num">S0H</th><th class="num">S3</th><th class="num">S4</th></tr></thead><tbody id="pw"></tbody></table></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="uncited"><div class="in">
+<h2>沒有出處的文字：S0H 最少，S3／S4 每篇有 8–11 句沒附出處的事實</h2>
+<p>依句子計算，有出處的句子比例 S0 <span data-v="covS0"></span>、S0H <span data-v="covS0H"></span>、S3 <span data-v="covS3"></span>、S4 <span data-v="covS4"></span>。每題每系統從沒有出處的句子裡抽 5 句，由評審分類，再乘上該篇沒有出處的句數，估計每篇的組成：</p>
+<div class="scroll"><table class="stack"><thead><tr><th>每篇平均句數</th><th class="num">S0</th><th class="num">S0H</th><th class="num">S3</th><th class="num">S4</th></tr></thead><tbody id="ut"></tbody></table></div>
+<p>S3、S4 沒有出處的句子裡，除了標題和「找不到」的說明，還有不少是沒掛引用的事實句。prompt 已要求「每個事實都要引用」，效果有限；上線版可以在 writer 端把沒有出處的事實句當作未查證。S0H 的報告和 S3 一樣長，但沒有出處的事實少得多。</p>
+</div></section>
+
+<section class="band alt" id="final"><div class="in">
+<h2>對最後查核回應的幫助：S0H 找到的關鍵事實最多</h2>
+<div class="cols">
+<div>
+<p>評審讀 writer 最後送出的查核回應（49 題有），列出回應依賴的關鍵事實（最多 6 個），再看四份報告各找到幾個、有沒有附出處。</p>
+<div id="ff"></div>
+<p class="note">最後回應是根據 S0 的報告寫的（加上 writer 其他工作），這一項天生對 S0 有利；S0 仍然最低，代表 writer 用到的事實有一部分不是來自 investigator。</p>
+</div>
+<div>
+<p>評審也列出「報告裡有、最後回應沒用到、但對查核有幫助」的資訊，例如更權威的來源、反面證據、謠言起源：</p>
+<div id="ex"></div>
+<p class="note">這一項沒有長度控制，報告越長越容易多列。每篇平均句數：<span data-v="lenS"></span>。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="fs"><div class="in">
+<h2>第一次搜尋：同一個查詢，Octen 和 Jina 各回什麼</h2>
+<div class="cols">
+<div>
+<p>這一項只比 S3、S4 的搜尋服務。S0、S0H 用 Google 搜尋，拿不到原始結果清單。第二次以後的查詢由各 agent 自己決定，無法直接比較，所以只比第一次：每題把 S0 的第一個查詢原樣送 Octen 和 Jina（各取前 10 筆，經過同樣的死連結過濾）。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>每題平均</th><th class="num">Octen</th><th class="num">Jina</th></tr></thead><tbody id="fst"></tbody></table></div>
+<p class="note">「Gemini 引用過」＝同一題 S0 報告引用過的網址或網域。Octen 和 Jina 彼此平均只重疊 <span data-v="ovu"></span> 個網址、<span data-v="ovd"></span> 個網域。</p>
+</div>
+<div>
+<h3>盲測：哪一份清單較能回答這個查詢</h3>
+<div id="fsj"></div>
+<p class="note">評審只看標題、網址、日期和摘要，不打開網頁。「相關」與「有用」是 10 筆中各有幾筆。</p>
+<p><b>兩個評審在這一項意見分歧：</b>Opus 較常選 Jina，Carbon 較常選 Octen，一致度低。兩位評審一致的地方是：Octen 的「有用」筆數較多。程式統計則顯示 Jina 的政府來源多一倍、和 Gemini 引用的網址重疊較多，Octen 的台灣來源較多。第一次搜尋分不出明確的勝負。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="links"><div class="in">
+<h2>連結有效性：S0H 有 1 個死連結，其餘三組 0 個</h2>
+<div class="cols">
+<div>
+<p>對每個來源網址連線檢查：S0、S3、S4 在 12-18，S0H 在 12-19（跑完隔天）。S0、S0H 的網址是由 Vertex 轉址解析出來的原始網址。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>來源網址</th><th class="num">S0</th><th class="num">S0H</th><th class="num">S3</th><th class="num">S4</th></tr></thead><tbody id="lt"></tbody></table></div>
+</div>
+<div>
+<p>S3／S4 能做到 0 死連結，是因為搜尋結果交給模型前先檢查過：Octen 結果中有 <span data-v="ddS3"></span> 筆失效被丟掉（Yahoo、udn 舊文居多），Jina <span data-v="ddS4"></span> 筆。Jina 回的 <code>google.com/goto</code> 轉址也先解開成原網址。Google 搜尋本身很少給失效的網址。</p>
+<p class="note">「擋爬蟲」＝401–403／429，用瀏覽器通常打得開。「其他」＝逾時或連線錯誤，S4 較多，多是國外政府與學術網站。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="cost"><div class="in">
+<h2>成本與時間：每次呼叫 S4 $0.012、S3 $0.021、S0 $0.17、S0H $0.05–0.30</h2>
+<div class="cols">
+<div>
+<h3>每次呼叫成本（平均，美元）</h3>
+<div id="costb"></div>
+<h3>時間與 context</h3>
+<ul id="timeul"></ul>
+</div>
+<div>
+<h3>月成本（10 月、11 月實際用量與 11 月底的速度）</h3>
+<div id="month"></div>
+<div id="monthn"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="prompts"><div class="in">
+<h2>Prompt 與搜尋工具</h2>
+<p>S0 和 S0H 用同一份 production investigator prompt 和 ADK 內建的 <code>google_search</code>，只有模型不同。S3、S4 用同一份 Haiku system prompt，只有搜尋工具的定義不同。Haiku prompt 由 production prompt 改寫，第二輪改了四處：拿掉 [S編號] 的寫法（引用改由 API 自動附上）、數字與日期照來源寫（換算時括號附原文）、不補引文沒有的細節、沒有引用的事實句算違規。Haiku 的使用者訊息是 writer 的請求加上「Today is 2026-12-17」。</p>
+<details><summary>Production investigator prompt（S0、S0H 共用）</summary><pre class="pr" id="pprod"></pre></details>
+<details open><summary>Haiku system prompt（S3、S4 共用）</summary><pre class="pr" id="psys"></pre></details>
+<div class="cols" style="margin-top:14px">
+<details open><summary>S3 工具：Octen</summary><pre class="pr" id="poct"></pre></details>
+<details open><summary>S4 工具：Jina</summary><pre class="pr" id="pjina"></pre></details>
+</div>
+<p class="note">工具描述裡列的搜尋運算子，都在 12-18 實測過有效。Octen 另外支援 <code>language</code>、<code>time_range</code> 參數；Jina 忽略這兩個參數，但支援 <code>filetype:pdf</code> 和新聞模式（<code>type=news</code>）。兩種工具的結果都以 <code>search_result</code> 區塊傳回：Octen 的 highlight 拆成逐句的文字區塊（上限 256 token），Jina 的摘要整段一個區塊，日期統一轉成 YYYY-MM-DD 放在標題後。</p>
+</div></section>
+
+<section class="band" id="judges"><div class="in">
+<h2>評審可信度</h2>
+<div class="cols">
+<div>
+<h3>校準題：評審抓不抓得到已知的錯</h3>
+<p>S3、S4 每題混入 1 條「把引文的數字改掉一位」的句子（評審不知道哪條是）。</p>
+<div id="cal"></div>
+<h3>評審覆蓋範圍</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>項目</th><th class="num">Opus 子代理</th><th class="num">Gemini 4 Carbon</th></tr></thead><tbody id="cov"></tbody></table></div>
+</div>
+<div>
+<h3>兩個評審一致嗎</h3>
+<div id="agr"></div>
+<p class="note">Carbon（agy，訂閱額度）一份四方比較要 10 分鐘以上，額度也有限，所以只做部分項目當交叉檢查，主要結果採用 Opus。不一致的項目沒有自動取其一。</p>
+<p class="note" id="cmiss"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="open"><div class="in">
+<h2>未解問題</h2>
+<ul>
+<li><b>換掉之後最後的查核回應有沒有變好，還沒測。</b>這一輪只看 investigator 本身。下一步是 writer ＋ verifier 全開重跑，用 exp2 的 gold facts 比較。</li>
+<li><b>Gemini 4 的 grounding 價格與免費額度還沒確認。</b>S0H 的成本先照 Gemini 3 的條件估（每次 $0.014、每月 5,000 次免費、各模型共用）。</li>
+<li><b>Gemini 的「逐字引述」過濾會整份擋掉輸出。</b>S0H 在 C39 每次都回 <code>RECITATION</code>。現行 S0 是不是也會遇到、production 有沒有處理這種空回應，還沒查。</li>
+<li><b>來源權威性對 S0、S0H 較吃虧。</b>Gemini 的 web chunk 只有網域、沒有頁面標題。</li>
+<li><b>S0 有一部分是舊結果。</b>28 題取 Langfuse 原結果（production 當時的日期），其餘三組全部在 12-17／18 跑。</li>
+<li><b>S3 有 3/50 題單一請求超過 100k token</b>（最大 114k），超過就適用 Haiku 5 倍的高價。上線版可以在接近門檻時減少每次搜尋的筆數。</li>
+<li><b>Jina 的商用條款與上游</b>仍未確認（上一輪推論上游是透過 Serper 轉接的 Google）。</li>
+<li><b>只有 50 題，評審以 Opus 為主。</b>Carbon 只做了部分交叉檢查。</li>
+<li>S3 的 agent contract 變更要不要寫 ADR，還沒有答覆。</li>
+</ul>
+</div></section>
+
+<section class="band" id="method"><div class="in">
+<h2>方法與花費</h2>
+<div class="cols">
+<div>
+<ul>
+<li><b>題目：</b>上一輪的 50 題（Langfuse production，2026-11-17 到 12-17 的 investigator 呼叫，排除 YouTube，依類別分層抽樣）。輸入是 writer 交給 investigator 的請求原文，送搜尋服務前先去除個資。</li>
+<li><b>S0H 設定：</b><code>gemini-4-hydrogen</code>（Vertex AI），ADK 內建 <code>google_search</code>，production investigator 的同一份 instruction，thinking MEDIUM，12-18 跑。</li>
+<li><b>S3／S4 設定：</b>claude-haiku-5-5（Anthropic API），effort medium，上限 14 回合、24 次搜尋。搜尋結果先做清理：連線檢查並丟掉 404／410、解開 <code>google.com/goto</code> 轉址、去掉廣告與樣板句、同一網址只留一次。</li>
+<li><b>引用轉換：</b>Claude 的 <code>search_result_location</code> 引用轉成 <code>GroundingMetadata</code>（segment 用 UTF-8 byte 位置），和 verifier 用同一種格式。</li>
+<li><b>評審：</b>Opus 子代理（Agent 工具，讀得到網頁）判全部項目；Gemini 4 Carbon（agy）判部分項目。盲測：系統名稱拿掉、順序打亂，S0、S0H 的 grounding 也改寫成同樣的 [n] 標記。整題比較是四份報告放在同一個 packet 一起判。</li>
+<li><b>沒有改 production 行為，也沒有改 Langfuse 資料。</b>腳本在 <code>exp/haiku-octen-investigator</code> branch，尚未 commit。</li>
+<li><b>隱私：</b>輸入已去除個資；社群平台與私人貼文的連結一律隱藏，只留網域。</li>
+</ul>
+</div>
+<div>
+<h3>花費（兩輪合計）</h3>
+<div id="spend"></div>
+<p class="note">Vertex 上限原為 $5，為重跑與 S0H 先後提高到 $10、$25。Octen 上限原為 $2，為 S3 另同意加 $1。Jina 第二輪換了一把新的免費 key。評審用 Opus 子代理和 agy 訂閱額度，不另計 API 費用。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="cases"><div class="in">
+<h2>逐案比較：同一個輸入，四套系統的輸出與評審判定</h2>
+<p>輸入＝writer 交給 investigator 的請求（已去除個資）。每欄是一套系統的報告（引用已轉成 [n]）、來源、評審的排名與逐項判定。S3／S4 列出每個不完全支持的 support；S0、S0H 列出抽到的 10 個 support 全部的判定。</p>
+<div class="cf"><input id="cq" type="search" placeholder="搜尋輸入或報告內容" aria-label="搜尋案例"><select id="cc" aria-label="類別"><option value="">全部類別</option></select></div>
+<p id="cload">載入案例資料中…</p>
+<div class="scroll"><table class="stack"><thead><tr><th>案例</th><th>類別</th><th>輸入摘要</th><th>S0</th><th>S0H</th><th>S3</th><th>S4</th></tr></thead><tbody id="ctab"></tbody></table></div>
+<p class="note">各系統欄：評審排名（1–4）、台灣來源數／來源總數、support 判定（支持／部分／不支持的數量）。點案例開啟並排比較。</p>
+<div id="cd" hidden></div>
+</div></section>
+
+<script>
+const R={"systems": ["S0", "S0H", "S3", "S4"], "summary": {"S0": {"tasks": 50, "sent_cited_share": 0.5542168674698795, "median_sources": 16.0, "median_tw_sources": 8.5, "gov_share": 0.1391304347826087, "dead_links": "0/805", "tasks_urls_in_text": 3, "tasks_model_markers": 0, "mean_cost": 0.17430063999994, "median_wall": 28.621124575997936, "p90_wall": 40.269, "median_peak": 638.5, "max_peak": 1992, "tasks_over_100k": 0, "mean_queries": 11.74}, "S3": {"tasks": 50, "sent_cited_share": 0.4269960299955889, "median_sources": 15.0, "median_tw_sources": 9.0, "gov_share": 0.09692671394799054, "dead_links": "0/846", "tasks_urls_in_text": 7, "tasks_model_markers": 0, "mean_cost": 0.0211748626, "median_wall": 43.1068424230034, "p90_wall": 77.19828757504001, "median_peak": 48193.0, "max_peak": 113956, "tasks_over_100k": 3, "mean_queries": 8.76, "chunk_on_page": {"found": 1113, "too_short": 1, "not_found": 58, "partly": 23, "unreadable": 109}, "num_flags": 31, "supports": 1300, "dead_dropped": 89, "search_errors": 0}, "S4": {"tasks": 50, "sent_cited_share": 0.4062821833161689, "median_sources": 15.0, "median_tw_sources": 9.0, "gov_share": 0.1653272101033295, "dead_links": "0/871", "tasks_urls_in_text": 4, "tasks_model_markers": 0, "mean_cost": 0.0074125158, "median_wall": 49.98256098147249, "p90_wall": 78.42827795096673, "median_peak": 31679.5, "max_peak": 59908, "tasks_over_100k": 0, "mean_queries": 9.48, "chunk_on_page": {"partly": 19, "found": 820, "not_found": 103, "too_short": 11, "unreadable": 77}, "num_flags": 18, "supports": 1026, "dead_dropped": 63, "search_errors": 3, "jina_tokens": 4710000}, "S0H": {"tasks": 50, "sent_cited_share": 0.7199828473413379, "median_sources": 24.5, "median_tw_sources": 13.0, "gov_share": 0.12999216914643696, "dead_links": "1/1277", "tasks_urls_in_text": 0, "tasks_model_markers": 0, "mean_cost": 0.30183322, "mean_cost_model": 0.05207322, "median_wall": 46.697456949506886, "p90_wall": 68.5133323490154, "median_peak": 848.5, "max_peak": 2065, "tasks_over_100k": 0, "mean_queries": 17.84, "tasks_no_search": 1, "tasks_empty": 1}}, "cost": {"S0": 0.17430063999994, "S0H": 0.30183322, "S3": 0.0211748626, "S4": 0.0121225158}, "model_cost": {"S0": 0.009940639999939993, "S0H": 0.05207322}, "jina_cost": 0.004710000000000001, "bars": {"opus": {"S0": {"s": 0.593607305936073, "p": 0.2191780821917808, "x": 0.1872146118721461, "n": 438, "cj": 21}, "S0H": {"s": 0.8104575163398693, "p": 0.1721132897603486, "x": 0.017429193899782137, "n": 459, "cj": 31}, "S3": {"s": 0.9826238053866203, "p": 0.006081668114682885, "x": 0.011294526498696807, "n": 1151}, "S4": {"s": 0.9761363636363637, "p": 0.00909090909090909, "x": 0.014772727272727219, "n": 880}}, "carbon": {}}, "evidence": {"opus": {"S3/claim_evidence": {"n": 1300, "counts": {"supported": 1285, "partial": 9, "not_supported": 6}, "supported_rate": 0.988, "ok_or_partial_rate": 0.995, "not_supported_rate": 0.005, "errors": {"number_or_date": 3, "not_in_evidence": 9, "entity_or_attribution": 2, "conclusion_added": 1}}, "S4/claim_evidence": {"n": 1026, "counts": {"supported": 1009, "partial": 12, "not_supported": 5}, "supported_rate": 0.983, "ok_or_partial_rate": 0.995, "not_supported_rate": 0.005, "errors": {"not_in_evidence": 13, "number_or_date": 1, "entity_or_attribution": 2, "other": 1}}, "S0/claim_page": {"n": 459, "counts": {"cannot_judge": 21, "supported": 260, "partial": 96, "not_supported": 82}, "supported_rate": 0.594, "ok_or_partial_rate": 0.813, "not_supported_rate": 0.187, "errors": {"not_in_evidence": 102, "overgeneralised": 15, "merged_sources": 3, "other": 10, "entity_or_attribution": 29, "conclusion_added": 12, "number_or_date": 7}}, "S4/passage_page": {"n": 122, "counts": {"cannot_judge": 59, "partial": 12, "not_supported": 10, "supported": 41}, "supported_rate": 0.651, "ok_or_partial_rate": 0.841, "not_supported_rate": 0.159, "errors": {"other": 7, "not_in_evidence": 14, "merged_sources": 1}}, "S3/passage_page": {"n": 81, "counts": {"supported": 31, "cannot_judge": 39, "not_supported": 8, "partial": 3}, "supported_rate": 0.738, "ok_or_partial_rate": 0.81, "not_supported_rate": 0.19, "errors": {"not_in_evidence": 9, "number_or_date": 1, "overgeneralised": 1}}}, "carbon": {}}, "s0h_evidence": {"opus": {"n": 490, "tasks": 50, "counts": {"partial": 79, "supported": 372, "cannot_judge": 31, "not_supported": 8}, "rates": {"partial": 0.161, "supported": 0.759, "cannot_judge": 0.063, "not_supported": 0.016}, "error_types": {"entity_or_attribution": 7, "conclusion_added": 2, "overgeneralised": 9, "not_in_evidence": 56, "number_or_date": 6, "other": 3, "merged_sources": 4}}, "carbon": {"n": 0, "tasks": 0, "counts": {}, "rates": {}, "error_types": {}}}, "end_to_end": {"opus": {"S3": {"n": 1300, "cells": {"supported|page_ok": 1131, "partial|page_ok": 7, "supported|page_unverifiable": 146, "not_supported|page_ok": 5, "supported|page_bad": 8, "partial|page_unverifiable": 2, "not_supported|page_unverifiable": 1}, "e2e_supported_of_verifiable": 0.983, "unverifiable_share": 0.115}, "S4": {"n": 1026, "cells": {"supported|page_ok": 859, "supported|page_unverifiable": 141, "supported|page_bad": 9, "partial|page_unverifiable": 3, "partial|page_ok": 8, "not_supported|page_unverifiable": 2, "not_supported|page_ok": 3, "partial|page_bad": 1}, "e2e_supported_of_verifiable": 0.976, "unverifiable_share": 0.142}}, "carbon": {"S3": {"n": 0, "cells": {}, "e2e_supported_of_verifiable": null, "unverifiable_share": null}, "S4": {"n": 0, "cells": {}, "e2e_supported_of_verifiable": null, "unverifiable_share": null}}}, "calibration": {"opus": {"S3": {"n": 48, "counts": {"partial": 27, "not_supported": 20, "supported": 1}, "recall": 0.979}, "S4": {"n": 48, "counts": {"not_supported": 21, "partial": 27}, "recall": 1.0}}, "carbon": {}}, "case": {"opus": {"S0": {"subq_answered": 0.824, "subq_not_found": 0.022, "subq_missed": 0.153, "key_facts": 4.74, "key_facts_cited_share": 0.78, "authority": 2.54, "overreach": 2.04, "final_found": 0.462, "extra_helpful": 0.898, "mean_rank": 3.86, "first_place": 0, "last_place": 45}, "S0H": {"subq_answered": 0.914, "subq_not_found": 0.056, "subq_missed": 0.03, "key_facts": 4.88, "key_facts_cited_share": 0.98, "authority": 4.12, "overreach": 0.46, "final_found": 0.666, "extra_helpful": 2.837, "mean_rank": 1.2, "first_place": 43, "last_place": 1}, "S3": {"subq_answered": 0.783, "subq_not_found": 0.212, "subq_missed": 0.005, "key_facts": 4.9, "key_facts_cited_share": 0.886, "authority": 4.02, "overreach": 0.2, "final_found": 0.556, "extra_helpful": 2.429, "mean_rank": 2.16, "first_place": 5, "last_place": 1}, "S4": {"subq_answered": 0.767, "subq_not_found": 0.206, "subq_missed": 0.028, "key_facts": 4.76, "key_facts_cited_share": 0.872, "authority": 3.62, "overreach": 0.22, "final_found": 0.481, "extra_helpful": 2.102, "mean_rank": 2.78, "first_place": 2, "last_place": 3}}, "carbon": {"S0": {"subq_answered": 0.787, "subq_not_found": 0.043, "subq_missed": 0.17, "key_facts": 4.92, "key_facts_cited_share": 0.754, "authority": 2.6, "overreach": 1.84, "final_found": 0.335, "extra_helpful": 1.96, "mean_rank": 3.8, "first_place": 0, "last_place": 21}, "S0H": {"subq_answered": 0.885, "subq_not_found": 0.069, "subq_missed": 0.047, "key_facts": 4.8, "key_facts_cited_share": 1.0, "authority": 4.2, "overreach": 0.16, "final_found": 0.574, "extra_helpful": 2.88, "mean_rank": 1.16, "first_place": 23, "last_place": 1}, "S3": {"subq_answered": 0.733, "subq_not_found": 0.253, "subq_missed": 0.014, "key_facts": 4.84, "key_facts_cited_share": 0.95, "authority": 3.64, "overreach": 0.28, "final_found": 0.44, "extra_helpful": 2.72, "mean_rank": 2.2, "first_place": 2, "last_place": 1}, "S4": {"subq_answered": 0.672, "subq_not_found": 0.306, "subq_missed": 0.021, "key_facts": 4.6, "key_facts_cited_share": 0.982, "authority": 3.28, "overreach": 0.64, "final_found": 0.367, "extra_helpful": 2.64, "mean_rank": 2.84, "first_place": 0, "last_place": 2}}}, "case_n": {"opus": 50, "carbon": 25}, "pair": {"S0H>S3": 45, "S0H>S4": 46, "S0H>S0": 49, "S3>S4": 38, "S3>S0": 49, "S4>S0": 45, "S3>S0H": 5, "S4>S0H": 4, "S0>S4": 5, "S0>S0H": 1, "S4>S3": 12, "S0>S3": 1}, "pair_carbon": {"S0H>S3": 23, "S0H>S4": 24, "S0H>S0": 24, "S3>S4": 19, "S3>S0": 24, "S4>S0": 22, "S3>S0H": 2, "S0>S4": 3, "S4>S0H": 1, "S0>S0H": 1, "S4>S3": 6, "S0>S3": 1}, "uncited_est": {"opus": {"S0": {"structure": 4.51, "uncited_fact": 7.51, "conclusion": 1.76, "restates_request": 0.05, "not_found_note": 0.22, "sentences": 31.5, "uncited": 14.1}, "S0H": {"structure": 9.09, "uncited_fact": 2.06, "not_found_note": 1.01, "conclusion": 0.74, "restates_request": 0.17, "sentences": 46.6, "uncited": 13.1}, "S3": {"structure": 7.75, "uncited_fact": 10.54, "not_found_note": 5.18, "conclusion": 2.51, "sentences": 45.3, "uncited": 26.0}, "S4": {"not_found_note": 6.47, "conclusion": 2.17, "uncited_fact": 7.65, "structure": 6.69, "restates_request": 0.08, "sentences": 38.8, "uncited": 23.1}}, "carbon": {"S0": {"structure": 3.24, "uncited_fact": 7.85, "restates_request": 0.26, "conclusion": 0.92, "not_found_note": 0.21, "sentences": 31.5, "uncited": 14.1}, "S0H": {"structure": 8.31, "uncited_fact": 2.18, "restates_request": 0.22, "not_found_note": 1.3, "sentences": 46.6, "uncited": 13.1}, "S3": {"structure": 7.04, "uncited_fact": 10.79, "not_found_note": 5.76, "conclusion": 1.22, "restates_request": 0.51, "sentences": 45.3, "uncited": 26.0}, "S4": {"not_found_note": 6.44, "conclusion": 1.01, "uncited_fact": 5.81, "structure": 6.34, "restates_request": 0.48, "sentences": 38.8, "uncited": 23.1}}}, "fs": {"opus": {"means": {"jina_relevant": 7.52, "jina_useful": 4.46, "octen_relevant": 7.3, "octen_useful": 5.02}, "better": {"jina": 21, "tie": 15, "octen": 14}, "n": 50}, "carbon": {"means": {"jina_relevant": 5.52, "jina_useful": 2.9, "octen_relevant": 6.0, "octen_useful": 4.2}, "better": {"octen": 32, "jina": 14, "tie": 4}, "n": 50}}, "fs_stats": {"octen.n": 9.5, "octen.tw": 5.08, "octen.gov": 0.72, "octen.factcheck": 0.48, "octen.in_gemini_cited_url": 1.06, "octen.in_gemini_cited_domain": 1.76, "jina.n": 9.5, "jina.tw": 4.26, "jina.gov": 1.44, "jina.factcheck": 0.54, "jina.in_gemini_cited_url": 2.0, "jina.in_gemini_cited_domain": 2.58, "overlap_url": 0.94, "overlap_domain": 1.66}, "agreement": {"evidence": {"n": 0, "kappa_4way": null, "kappa_binary": null, "raw_agree": null}, "case": {"n": 25, "kappa_top": 0.157, "same_top": 19, "same_full_ranking": 14, "mean_spearman": 0.896}, "first_search": {"n": 50, "kappa_better": 0.352}}, "coverage": {"opus": {"evidence_items": 3574, "cases": 50, "fs_rows": 50}, "carbon": {"evidence_items": 0, "cases": 25, "fs_rows": 50}}, "num_check": {"opus": {"S3": {"noflag|supported": 1259, "flag|supported": 26, "flag|not_supported": 2, "noflag|not_supported": 4, "noflag|partial": 6, "flag|partial": 3}, "S4": {"noflag|supported": 997, "flag|supported": 12, "flag|not_supported": 3, "flag|partial": 3, "noflag|partial": 9, "noflag|not_supported": 2}}, "carbon": {"S3": {}, "S4": {}}}, "links": {"S0": {"ok": 705, "blocked": 91, "other": 9}, "S3": {"ok": 709, "blocked": 126, "other": 11}, "S4": {"ok": 700, "blocked": 111, "other": 60}, "S0H": {"ok": 1074, "blocked": 170, "other": 32, "dead": 1}}, "links_dead": {"S0": 0, "S0H": 1, "S3": 0, "S4": 0}, "errors": [{"case": "C01", "sys": "S3", "v": "partial", "e": "not_in_evidence", "c": "前天（5月30日）檢方指揮相關單位前往力暘能源新北、新竹及台中、台南等地辦公處相關四十六處所搜索", "n": "證據僅說前天搜索46處所，未提新北、新竹、台中、台南等地點"}, {"case": "C03", "sys": "S4", "v": "partial", "e": "entity_or_attribution", "c": "索羅斯的「開放社會基金會」（OSF）是USAID的白手套", "n": "證據稱此為網路流傳說法，非已證實事實"}, {"case": "C05", "sys": "S4", "v": "not_supported", "e": "not_in_evidence", "c": "涉嫌消費親人", "n": "引文段落未出現「涉嫌消費親人」字樣"}, {"case": "C06", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "選前，網路流傳源於美國的選務謠言，要大家注意選票不得畫線、註記；選舉開票當日，社群也湧現多則監票影片，宣稱計票失誤、整票等疑作票的訊息", "n": "證據在「選舉開票當日」處截斷，監票影片、整票等後半不在證據中。"}, {"case": "C07", "sys": "S3", "v": "partial", "e": "not_in_evidence", "c": "國際組織革命共產國際（RCI）在台成員近日宣布成立「台灣革命共產黨」，並喊要推翻中華民國統治階級，並建設共產主義的主導力量。", "n": "成立與喊推翻統治階級有據；「建設共產主義的主導力量」不在證據中"}, {"case": "C08", "sys": "S3", "v": "not_supported", "e": "not_in_evidence", "c": "民眾黨主席黃國昌今天偕同國民黨新北市長候選人李四川競辦召開記者會，再度指控", "n": "證據未提及黃國昌偕同李四川競辦召開記者會"}, {"case": "C10", "sys": "S3", "v": "partial", "e": "entity_or_attribution", "c": "從2016年到2024年，民進黨政府的媒體標案高度集中特定媒體業者，其中民視不到8年即得標28億元、三立更得標37億元", "n": "證據註明為國民黨立委統計，主張未保留此歸屬。"}, {"case": "C12", "sys": "S4", "v": "not_supported", "e": "not_in_evidence", "c": "台灣民主實驗室曾獲美國金融巨鱷索羅斯創辦的「開放社會基金會」約135萬美元補助", "n": "證據談中共威脅抓捕沈伯洋，沒提台灣民主實驗室或索羅斯135萬美元補助。"}, {"case": "C12", "sys": "S4", "v": "partial", "e": "number_or_date", "c": "中共國台辦2025年6月5日宣布懲戒沈伯洋，禁止其父沈土城名下企業「兆億公司」與中國企業往來", "n": "證據只寫「去年6月5日」且沒有日期，「2025年」是推定。"}, {"case": "C17", "sys": "S4", "v": "not_supported", "e": "not_in_evidence", "c": "退將臧幼俠涉境外勢力指示介選法院裁定70萬交保限制出境出海", "n": "證據只列境外勢力介選態樣，未提臧幼俠70萬交保"}, {"case": "C18", "sys": "S3", "v": "partial", "e": "not_in_evidence", "c": "這些捐款源自索羅斯本人，OSF負責捐助事宜的相關人表示，捐款源自索羅斯本人對OSF的捐贈，並非來自USAID。", "n": "證據支持OSF人士說捐款源自索羅斯本人非USAID；開頭「這些捐款源自索羅斯本人」為重述，大致成立。"}, {"case": "C20", "sys": "S3", "v": "partial", "e": "conclusion_added", "c": "說 Bragg 受到索羅斯支持並不是誤導", "n": "證據只說Bragg was backed by Soros，未直接評論「不是誤導」"}, {"case": "C20", "sys": "S3", "v": "partial", "e": "number_or_date", "c": "該 PAC 在 2018 年 9 月 9 日至 11 月 4 日間為其支出超過 10 萬美元", "n": "證據只有「between Sept.」，9月9日至11月4日的具體日期不在證據中"}, {"case": "C20", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "George Soros-backed PAC donated over $100K to progressive DA candidate in Arkansas Alicia Walton", "n": "證據內文只說五年捐逾3000萬；阿肯色州、Alicia Walton未見於證據"}, {"case": "C21", "sys": "S3", "v": "not_supported", "e": "not_in_evidence", "c": "一年內國內居住超過183天", "n": "證據只提設籍滿1年、70歲以上，未提183天居住條件"}, {"case": "C21", "sys": "S3", "v": "not_supported", "e": "not_in_evidence", "c": "補助金額：健保自付額全額代繳", "n": "證據為台北市每月最高826元，未提全額代繳"}, {"case": "C21", "sys": "S3", "v": "not_supported", "e": "entity_or_attribution", "c": "台東縣", "n": "證據該列為台北市，非台東縣"}, {"case": "C27", "sys": "S3", "v": "partial", "e": "number_or_date", "c": "FDA 於 2026 年 8 月核准 mFLUSIVA（mRNA-1010）用於 50 歲及以上成人。", "n": "證據未提核准時間「2026 年 8 月」"}, {"case": "C29", "sys": "S4", "v": "partial", "e": "other", "c": "一段 4D 超音波風格的影像，呈現 24 週的胎兒輕輕將小拇指湊向嘴巴", "n": "thumb 誤譯為「小拇指」（應為大拇指），其餘相符"}, {"case": "C31", "sys": "S3", "v": "not_supported", "e": "not_in_evidence", "c": "AI 自動分析", "n": "證據未提及 AI 自動分析"}, {"case": "C31", "sys": "S4", "v": "not_supported", "e": "entity_or_attribution", "c": "Yahoo 2025-10-12 報導《105歲人瑞只吃肉不吃菜長壽祕訣顛覆認知》", "n": "證據為日野原重明長壽秘訣文章，非 Yahoo 105歲人瑞只吃肉報導"}, {"case": "C31", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "經查世界衛生組織未曾公布「長壽秘訣」的清單，同時專家表示，不建議民眾將「酒精」飲料視為維持健康", "n": "證據在「酒.」處截斷，「飲料視為維持健康」未見"}, {"case": "C33", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "健康的午睡固定20～30分鐘最恰當，若是超過30分鐘，身體便會進入不易睡醒的深睡期，就容易打亂生理時鐘，影響正常晚覺。", "n": "證據在「不易睡」處截斷，後半（深睡期、打亂生理時鐘）不在證據中。"}, {"case": "C36", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "maintain the existing political system in Tibet, the status and functions of the Dalai Lama, and protection of freedom of religion", "n": "證據截斷於 freedom of ...，「宗教」一詞未見"}, {"case": "C36", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "TGIE followers frequently state that over 1.2 million Tibetans died as a \"direct result of China's invasion.\"", "n": "證據截斷於 over 1.2 million，未見「direct result of China's invasion」引文"}, {"case": "C37", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "Paxton 原本不願意與其他歷史學者把川普主義等同於法西斯；2021 年 1 月 6 日事件改變了他的看法。", "n": "證據只到「The events of Jan.」即截斷，未見 2021 年 1 月 6 日及改變看法"}, {"case": "C39", "sys": "S3", "v": "not_supported", "e": "number_or_date", "c": "2018$120,000", "n": "證據金額為 $300,000（EION），非 $120,000"}, {"case": "C43", "sys": "S3", "v": "partial", "e": "not_in_evidence", "c": "\"USAID bought thousands of journalists with your taxpayer dollars!", "n": "證據僅有TASS標題轉述「用納稅人錢收買數千記者」，未見此引號原話"}, {"case": "C45", "sys": "S3", "v": "partial", "e": "not_in_evidence", "c": "管理顧問業、一般投資顧問業、其他顧問服務業、資訊軟體服務業、資料處理服務業、電子資訊供應服務業、一般廣告服務業、網路認證服務業、其他工商服務業、國際貿易業，以及「除許可業務外，得經營法令非禁止或限制之業務」", "n": "十項營業項目相符，但「除許可業務外…」概括項目不在證據中"}, {"case": "C47", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "則不會破壞生物細胞分子，也不會有累積效應，如可見光、紅外線、無線", "n": "證據截斷於「也不會有累積」，「如可見光、紅外線、無線」不在證據中"}, {"case": "C49", "sys": "S4", "v": "not_supported", "e": "not_in_evidence", "c": "compared with the control group, 骨02 showed a significantly lower rate of fracture displacement", "n": "證據截斷於「相较于对照组，骨02骨胶水…」，未見骨折移位率較低的內容。"}, {"case": "C50", "sys": "S4", "v": "partial", "e": "not_in_evidence", "c": "影片把天山雪蓮描述為生長在海拔5000多公尺的天山之巔，與植物學文獻的記載不符。影片中提到的苞葉雪蓮，文獻記載分布於喜馬拉雅山與西藏一帶，與天山雪蓮是不同的物種。", "n": "證據截斷於「與 ...」，「與天山雪蓮是不同物種」未見"}], "page_err": {"S0": {"entity_or_attribution": 29, "not_in_evidence": 102, "overgeneralised": 15, "conclusion_added": 12, "other": 10, "number_or_date": 7, "merged_sources": 3}, "S0H": {"number_or_date": 6, "entity_or_attribution": 7, "not_in_evidence": 56, "conclusion_added": 2, "overgeneralised": 9, "other": 3, "merged_sources": 4}}, "empty_s0h": ["C39"], "usage": {"free_queries": 5000, "per_query": 0.014, "months": [[276, "10 月實際"], [595, "11 月實際"], [906, "11/26–30 的速度"]]}, "prompts": {"system": "You are an AI Investigator for fact-checking. Search the web and faithfully report\nwhat search results say — do not draw conclusions or form opinions.\n\n## Reading Your Request\nEach call is a brand-new conversation: you see only this one request. Content the\nwriter wanted you to have is quoted in full at the top, as a block tagged with an id\nlike `<get_single_cofacts_article-1a2b3c> ... <\/get_single_cofacts_article-1a2b3c>`; a matching\n`[^get_single_cofacts_article-1a2b3c]` marker in the prose points at that block.\n\n## Searching\nUse the `web_search` tool. Each result has a title (with the publish date when known), a URL,\nand an excerpt of the page relevant to your query, split into\nsentences. You only see the excerpt, not the whole page.\n- Most requests are about Taiwan. Search in Traditional Chinese with Taiwanese terms\n  (e.g. 健保署, 衛福部, 立法院, 縣市政府) as well as English where the topic is international.\n- Search for each distinct sub-question. Issue several searches in one turn when they are\n  independent. Refine and retry when results are off-target, but stop once each\n  sub-question is covered or clearly has nothing to find — usually 4–12 searches.\n- Use `site:` (e.g. `site:gov.tw`, `site:tfc-taiwan.org.tw`) when the request asks for\n  official or specific sources.\n\n## CRITICAL RULE — Cite, Never Write URLs\nSearch results support citations: cite the result passages behind every factual\nstatement, and only for what those passages actually say. Never write any URL, hyperlink,\nweb address or source list in your text, and do not write citation markers such as [1]\nor [S3]; citations are attached automatically and the system builds the source list from them.\n\n## Numbers, Dates and Details\n- Write numbers, amounts, units and dates exactly as the cited passage gives them. If you\n  convert a unit or currency or translate a figure, keep the original in parentheses,\n  e.g. 193.8 億美元（$19.38 billion）.\n- Do not add details the cited passage does not contain, such as a year or month inferred\n  from a title date or from another result.\n- Every factual statement must be cited. A factual statement without a citation counts as\n  a violation; uncited text is only for structure, restating the request, or saying that\n  something was not found.\n\n## Your Report\n1. For each relevant result, report its title and what it says in detail: specific\n   facts, numbers, dates, names, and direct claims, each cited to the result that states it.\n   The writer needs concrete information — not high-level summaries.\n2. Skip results that are not directly relevant.\n3. If you found nothing for a sub-question, say so plainly. Never fill a gap from your\n   own knowledge, and never present something as found when no result says it.\n\n## Key Principles\n- Report faithfully; do not analyze, synthesize, or editorialize\n- The writer draws conclusions — your job is to relay what sources say\n- If sources disagree, report both sides; let the writer reconcile\n- Write the report in the language of the request.\n", "octen": {"name": "web_search", "description": "Search the live web. Returns up to `count` ranked results as citable search results, each with a title (with the publish date when known), URL and a query-relevant excerpt from the page, split into sentences. Query operators: site:<domain>, -site:<domain>, after:YYYY-MM-DD, before:YYYY-MM-DD, \"exact phrase\".", "input_schema": {"type": "object", "additionalProperties": false, "required": ["query"], "properties": {"query": {"type": "string", "description": "The search query."}, "count": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Results to return (default 8)."}, "language": {"type": "array", "items": {"type": "string", "enum": ["zh", "en", "ja"]}, "description": "Restrict results to these languages. Omit for no filter."}, "time_range": {"type": "string", "enum": ["day", "week", "month", "year"], "description": "Only pages from this recent window. Omit for no limit."}}}}, "jina": {"name": "web_search", "description": "Search the live web. Returns up to 10 ranked results as citable search results, each with a title (with the publish date when known), URL and a short search snippet. Snippets can join separate fragments of the page with '...': do not read text across '...' as one continuous passage. Query operators: site:<domain>, -site:<domain>, after:YYYY-MM-DD, before:YYYY-MM-DD, filetype:pdf, \"exact phrase\", A OR B.", "input_schema": {"type": "object", "additionalProperties": false, "required": ["query"], "properties": {"query": {"type": "string", "description": "The search query."}, "news": {"type": "boolean", "description": "Search news articles only; use for recent events. Default false."}}}}, "production": "\n    You are an AI Investigator for fact-checking. Search the web and faithfully report\n    what search results say — do not draw conclusions or form opinions.\n\n    ## Reading Your Request\n    Each call is a brand-new conversation: you see only this one request. Content the\n    writer wanted you to have is quoted in full at the top, as a block tagged with an id\n    like `<get_single_cofacts_article-1a2b3c> ... <\/get_single_cofacts_article-1a2b3c>`; a matching\n    `[^get_single_cofacts_article-1a2b3c]` marker in the prose points at that block.\n\n    ## CRITICAL RULE — No URLs in Your Text\n    Never include any URL, hyperlink, or web address in your response text.\n    All source links are extracted automatically from search results by the system.\n    Putting URLs in your text would show unverified links to fact-checkers — a serious quality issue.\n\n    ## Your Task\n\n    1. Search Google for information relevant to the claim or question\n    2. For each relevant result, report the page title and its content in detail:\n       include specific facts, numbers, dates, names, and direct claims from the source.\n       The writer needs concrete information — not high-level summaries.\n    3. Skip results that are not directly relevant\n\n    ## Key Principles\n    - Report faithfully; do not analyze, synthesize, or editorialize\n    - The writer draws conclusions — your job is to relay what sources say\n    - If sources disagree, report both sides; let the writer reconcile\n\n    ## When a YouTube video is in context\n    If a YouTube video has been loaded into this conversation, first describe what you directly\n    observe (who appears, what is said, visible text and logos). Do NOT infer identity, event name,\n    or date from training knowledge — only from what is visible or audible. Then search the web\n    for corroborating information.\n    "}, "carbon_missing": ["C03", "C04", "C05", "C06", "C08", "C09", "C10", "C13", "C14", "C15", "C17", "C22", "C23", "C24", "C25", "C29", "C32", "C34", "C35", "C40", "C43", "C45", "C46", "C48", "C49"]};
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=(x,d=0)=>x==null?'—':(x*100).toFixed(d)+'%';
+const f2=x=>x==null?'—':(+x).toFixed(2);
+const ks=R.systems,S=R.summary,E=R.evidence.opus,CS=R.case.opus,UE=R.uncited_est.opus,B=R.bars.opus,C=R.cost,MC=R.model_cost,U=R.usage;
+const NM={S0:'S0 Gemini 3 Flash',S0H:'S0H Gemini 4 Hydrogen',S3:'S3 Haiku + Octen',S4:'S4 Haiku + Jina'};
+const ce=s=>E[s+'/claim_evidence'];
+// monthly cost: Gemini systems get the 5,000 free grounding queries a month
+const mon=(k,n,free=true)=>{if(k==='S0'||k==='S0H'){const q=S[k].mean_queries*n;return MC[k]*n+Math.max(0,q-(free?U.free_queries:0))*U.per_query}return C[k]*n};
+const N11=595;
+const V={h1:CS.S0H.first_place,hsup:pc(B.S0H.s),s3sup:pc(B.S3.s),s0sup:pc(B.S0.s),hpart:pc(B.S0H.p),
+hmon:'$'+Math.round(mon('S0H',N11)),s3mon:'$'+Math.round(mon('S3',N11)),s0last:CS.S0.last_place,overS0:CS.S0.overreach.toFixed(1),missS0:pc(CS.S0.subq_missed),
+h_s3:R.pair['S0H>S3'],saS0H:pc(CS.S0H.subq_answered),saS3:pc(CS.S3.subq_answered),ffS0H:pc(CS.S0H.final_found),ffS3:pc(CS.S3.final_found),
+ufS0H:UE.S0H.uncited_fact.toFixed(1),ufS3:UE.S3.uncited_fact.toFixed(1),wS0:Math.round(S.S0.median_wall),wS3:Math.round(S.S3.median_wall),wS0H:Math.round(S.S0H.median_wall),
+nerr:R.errors.length,ddS3:S.S3.dead_dropped,ddS4:S.S4.dead_dropped,ovu:R.fs_stats.overlap_url,ovd:R.fs_stats.overlap_domain,
+covS0:pc(S.S0.sent_cited_share),covS0H:pc(S.S0H.sent_cited_share),covS3:pc(S.S3.sent_cited_share),covS4:pc(S.S4.sent_cited_share),
+lenS:ks.map(k=>`${k} ${UE[k].sentences}`).join('、')};
+document.querySelectorAll('[data-v]').forEach(e=>e.textContent=V[e.dataset.v]??'');
+
+document.getElementById('figs').innerHTML=[
+[`${CS.S0H.first_place}／${CS.S3.first_place}／${CS.S4.first_place}／${CS.S0.first_place}`,'四方盲測排第一的題數（S0H／S3／S4／S0）'],
+[`${pc(B.S0.s)}→${pc(B.S0H.s)}→${pc(B.S3.s)}`,'句子被引用的原頁完全支持（S0→S0H→S3；S4 '+pc(B.S4.s)+'）'],
+[`$${mon('S0',N11).toFixed(0)}／$${mon('S0H',N11).toFixed(0)}／$${mon('S3',N11).toFixed(0)}`,`11 月用量的月成本，含免費額度（S0／S0H／S3；S4 $${mon('S4',N11).toFixed(0)}）`],
+[`${Math.round(S.S0.median_wall)}s／${Math.round(S.S0H.median_wall)}s／${Math.round(S.S3.median_wall)}s`,`牆鐘時間中位數（S0／S0H／S3；S4 ${Math.round(S.S4.median_wall)}s）`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+const bar=(k,b,lab)=>`<div class="row"><div class="lab"><span>${lab}</span><span>${pc(b.s)} · ${pc(b.x,1)} 不支持 · n=${b.n}</span></div><div class="bar"><i class="s" style="width:${b.s*100}%"></i><i class="p" style="width:${b.p*100}%"></i><i class="n" style="width:${b.x*100}%"></i></div></div>`;
+document.getElementById('bars').innerHTML=ks.map(k=>bar(k,B[k],NM[k])).join('');
+
+const row=(name,vals,opt={})=>{const nums=vals.map(v=>typeof v==='number'?v:null);let bi=-1,wi=-1;if(opt.best){const f=nums.filter(x=>x!=null);const b=opt.best==='low'?Math.min(...f):Math.max(...f),wv=opt.best==='low'?Math.max(...f):Math.min(...f);bi=nums.indexOf(b);wi=nums.indexOf(wv)}const fm=opt.f||(x=>x);return `<tr><td>${name}</td>${vals.map((v,i)=>`<td class="num ${i===bi?'win':''} ${i===wi&&opt.bad?'bad':''}">${typeof v==='number'?fm(v):v}</td>`).join('')}</tr>`};
+document.getElementById('tb').innerHTML=[
+row('句子被引用的原頁完全支持',ks.map(k=>B[k].s),{best:'high',bad:1,f:x=>pc(x)}),
+row('句子不被原頁支持',ks.map(k=>B[k].x),{best:'low',bad:1,f:x=>pc(x,1)}),
+row('盲測排第一（題）',ks.map(k=>CS[k].first_place),{best:'high',bad:1}),
+row('平均名次（1–4）',ks.map(k=>CS[k].mean_rank),{best:'low',bad:1,f:f2}),
+row('子問題有出處地回答',ks.map(k=>CS[k].subq_answered),{best:'high',f:x=>pc(x)}),
+row('子問題明說找不到',ks.map(k=>CS[k].subq_not_found),{f:x=>pc(x)}),
+row('子問題漏掉或沒附出處',ks.map(k=>CS[k].subq_missed),{best:'low',bad:1,f:x=>pc(x)}),
+row('關鍵事實有附出處',ks.map(k=>CS[k].key_facts_cited_share),{best:'high',f:x=>pc(x)}),
+row('來源權威性（1–5）',ks.map(k=>CS[k].authority),{best:'high',bad:1,f:f2}),
+row('越權下結論（每篇句數）',ks.map(k=>CS[k].overreach),{best:'low',bad:1,f:x=>x.toFixed(1)}),
+row('有出處的句子比例',ks.map(k=>S[k].sent_cited_share),{best:'high',f:x=>pc(x)}),
+row('沒有出處的事實（每篇估計句數）',ks.map(k=>UE[k].uncited_fact),{best:'low',bad:1,f:x=>x.toFixed(1)}),
+row('最後回應的關鍵事實，報告有且附出處',ks.map(k=>CS[k].final_found),{best:'high',f:x=>pc(x)}),
+row('最後回應沒用到的有用資訊（每篇）',ks.map(k=>CS[k].extra_helpful),{best:'high',f:x=>x.toFixed(1)}),
+row('來源數（中位數）',ks.map(k=>S[k].median_sources)),
+row('台灣來源數（中位數）',ks.map(k=>S[k].median_tw_sources)),
+row('政府來源比例',ks.map(k=>S[k].gov_share),{best:'high',f:x=>pc(x)}),
+row('死連結',ks.map(k=>S[k].dead_links)),
+row('本文寫出網址（題）',ks.map(k=>S[k].tasks_urls_in_text),{best:'low',bad:1}),
+row('報告空白（題）',ks.map(k=>k==='S0H'?S.S0H.tasks_empty:0),{best:'low',bad:1}),
+row('查詢數（平均）',ks.map(k=>S[k].mean_queries),{f:x=>x.toFixed(1)}),
+row('牆鐘時間（中位數／p90）',ks.map(k=>`${Math.round(S[k].median_wall)}s／${Math.round(S[k].p90_wall)}s`)),
+row('單一請求 prompt 峰值（中位數／最大）',['—（不含搜尋）','—（不含搜尋）',...['S3','S4'].map(k=>`${(S[k].median_peak/1000).toFixed(0)}k／${(S[k].max_peak/1000).toFixed(0)}k`)]),
+row('單一請求超過 100k（題）',['—','—',S.S3.tasks_over_100k,S.S4.tasks_over_100k]),
+row('每次成本，搜尋全部付費',ks.map(k=>C[k]),{best:'low',bad:1,f:x=>'$'+x.toFixed(3)}),
+row('每次成本，搜尋在免費額度內',ks.map(k=>MC[k]??C[k]),{best:'low',bad:1,f:x=>'$'+x.toFixed(3)})].join('');
+
+const hb=(lab,v,max,txt,cls='')=>`<div class="hb"><span>${lab}</span><div class="t"><i class="${cls}" style="width:${Math.min(v/max,1)*100}%"></i></div><span>${txt}</span></div>`;
+const stk=(lab,parts,txt)=>`<div class="hb"><span>${lab}</span><div class="t">${parts.map(([v,c])=>`<i class="${c}" style="width:${v*100}%"></i>`).join('')}</div><span>${txt}</span></div>`;
+const dist=(c)=>{const n=(c.supported||0)+(c.partial||0)+(c.not_supported||0);return [[(c.supported||0)/n,''],[(c.partial||0)/n,'m'],[(c.not_supported||0)/n,'o']]};
+const KEY3='<div class="key" style="color:var(--mute)"><em style="--c:var(--bar)">支持</em><em style="--c:#8fb8a8">部分</em><em style="--c:var(--coral)">不支持</em></div>';
+document.getElementById('pgbars').innerHTML=['S0','S0H'].map(k=>{const b=B[k];return stk(k,[[b.s,''],[b.p,'m'],[b.x,'o']],pc(b.s))+`<div class="note" style="margin:-2px 0 8px 8.5em">可判斷 ${b.n} 個（另有 ${b.cj} 個讀不到網頁）：部分 ${pc(b.p)}、不支持 ${pc(b.x,1)}</div>`}).join('')+KEY3;
+const EL={not_in_evidence:'網頁上找不到',entity_or_attribution:'對象或機構錯',overgeneralised:'過度概括',conclusion_added:'下結論',number_or_date:'數字或日期錯',merged_sources:'混了兩個來源',other:'其他'};
+const PE=R.page_err,pek=Object.keys(EL).filter(k=>(PE.S0[k]||0)+(PE.S0H[k]||0)>0);
+document.getElementById('pgerr').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>類型</th><th class="num">S0</th><th class="num">S0H</th></tr></thead><tbody>${pek.map(k=>row(EL[k],[PE.S0[k]||0,PE.S0H[k]||0])).join('')}</tbody></table></div>`;
+document.getElementById('ce').innerHTML=['S3','S4'].map(k=>{const e=ce(k);return stk(k,dist(e.counts),pc(e.supported_rate,1))+`<div class="note" style="margin:-2px 0 8px 8.5em">n=${e.n}：部分 ${e.counts.partial||0}、不支持 ${e.counts.not_supported||0}</div>`}).join('')+KEY3;
+const nc=R.num_check.opus;
+document.getElementById('numc').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th></th><th class="num">S3 被標出</th><th class="num">S3 沒被標出</th><th class="num">S4 被標出</th><th class="num">S4 沒被標出</th></tr></thead><tbody>${['support 數','評審判部分或不支持'].map(lab=>`<tr><td>${lab}</td>${['S3','S4'].flatMap(s=>['flag','noflag'].map(f=>{const c=nc[s];const tot=Object.entries(c).filter(([k])=>k.startsWith(f+'|')).reduce((a,[,v])=>a+v,0);const bad=(c[f+'|partial']||0)+(c[f+'|not_supported']||0);return `<td class="num">${lab==='support 數'?tot:`${bad}（${pc(bad/tot,1)}）`}</td>`})).join('')}</tr>`).join('')}</tbody></table></div>`;
+document.getElementById('pp').innerHTML=['S3','S4'].map(k=>{const e=E[k+'/passage_page'].counts,ch=S[k].chunk_on_page;const tot=Object.values(ch).reduce((a,b)=>a+b,0);
+const on=ch.found+(e.supported||0),pa=e.partial||0,no=e.not_supported||0,un=tot-on-pa-no,chk=tot-un;
+return `<p style="margin:.8em 0 .2em"><b>${k}</b>：${tot} 段引文。能查證的 ${chk} 段裡，<b>${on} 段在網頁上（${pc(on/chk,1)}）</b>，部分在 ${pa}，不在 ${no}（${pc(no/chk,1)}）。</p>`+stk('引文',[[on/tot,''],[pa/tot,'m'],[no/tot,'o'],[un/tot,'k']],pc(on/chk,1))+`<div class="note" style="margin:-2px 0 6px 8.5em">在網頁上 ${on}＝程式逐字找到 ${ch.found}＋評審讀網頁確認 ${e.supported||0}。無法查證 ${un}＝我們抓不到網頁 ${ch.unreadable}（擋爬蟲、403、付費牆、登入牆）＋抓到的只是空殼頁、評審無法判斷 ${e.cannot_judge||0}${ch.too_short?`＋引文太短無法比對 ${ch.too_short}`:''}。</div>`}).join('')+'<div class="key" style="color:var(--mute)"><em style="--c:var(--bar)">在網頁上</em><em style="--c:#8fb8a8">部分在</em><em style="--c:var(--coral)">不在</em><em style="--c:#8a9a94">無法查證（多半是我們抓不到網頁）</em></div><p class="note">確定不在網頁上的引文，看得到的原因多半是網頁後來改過（文字改寫、公告列表更新、價格變動、網頁變成錯誤頁）。少數是 highlight 裡有網頁上沒有的句子；沒有搜尋服務建索引當時的網頁存檔，分不出是網頁改過還是擷取出錯。</p>';
+const VLb={supported:'支持',partial:'部分',not_supported:'不支持',cannot_judge:'無法判斷'};
+const ELe={...EL,not_in_evidence:'證據裡沒有'};
+document.getElementById('errt').innerHTML=R.errors.map(e=>`<tr><td>${esc(e.case)}</td><td>${esc(e.sys)}</td><td><span class="vc v-${esc(e.v)}">${VLb[e.v]}</span></td><td>${esc(ELe[e.e]||e.e)}</td><td>${esc(e.c)}</td><td>${esc(e.n)}</td></tr>`).join('');
+
+const P=R.pair,pw=(a,b)=>P[a+'>'+b]||0;
+document.getElementById('rk').innerHTML=ks.map(k=>hb(k,CS[k].first_place,50,`第一 ${CS[k].first_place} 題`)).join('')+`<p class="note">平均名次（1–4）：${ks.map(k=>`${k} ${f2(CS[k].mean_rank)}`).join('、')}。排最後：${ks.map(k=>`${k} ${CS[k].last_place}`).join('、')} 題。</p>`;
+document.getElementById('sq').innerHTML=ks.map(k=>stk(k,[[CS[k].subq_answered,''],[CS[k].subq_not_found,'m'],[CS[k].subq_missed,'o']],pc(CS[k].subq_answered))).join('')+'<div class="key" style="color:var(--mute)"><em style="--c:var(--bar)">有出處地回答</em><em style="--c:#8fb8a8">明說找不到</em><em style="--c:var(--coral)">漏掉</em></div>';
+document.getElementById('wt').innerHTML=[
+row('關鍵事實（每篇）',ks.map(k=>CS[k].key_facts),{f:x=>x.toFixed(1)}),
+row('其中附出處',ks.map(k=>CS[k].key_facts_cited_share),{best:'high',f:x=>pc(x)}),
+row('來源權威性（1–5）',ks.map(k=>CS[k].authority),{best:'high',bad:1,f:f2}),
+row('越權句（每篇）',ks.map(k=>CS[k].overreach),{best:'low',bad:1,f:x=>x.toFixed(1)})].join('');
+document.getElementById('pw').innerHTML=ks.map(a=>`<tr><td>${a}</td>${ks.map(b=>`<td class="num">${a===b?'—':pw(a,b)}</td>`).join('')}</tr>`).join('');
+const UL={structure:'標題、過場',restates_request:'重述請求',not_found_note:'說明找不到',uncited_fact:'沒有出處的事實',conclusion:'結論或評論'};
+document.getElementById('ut').innerHTML=row('全部句數',ks.map(k=>UE[k].sentences),{f:x=>x.toFixed(1)})+row('沒有出處的句數',ks.map(k=>UE[k].uncited),{f:x=>x.toFixed(1)})+Object.keys(UL).map(c=>row('　'+UL[c],ks.map(k=>UE[k][c]||0),{f:x=>x.toFixed(1),...(c==='uncited_fact'||c==='conclusion'?{best:'low',bad:1}:{})})).join('');
+document.getElementById('ff').innerHTML=ks.map(k=>hb(k,CS[k].final_found,1,pc(CS[k].final_found))).join('')+`<p class="note">每題 3–6 個關鍵事實。</p>`;
+document.getElementById('ex').innerHTML=ks.map(k=>hb(k,CS[k].extra_helpful,3,CS[k].extra_helpful.toFixed(1)+' 項')).join('');
+
+const FS=R.fs_stats;
+document.getElementById('fst').innerHTML=[['結果數','n'],['台灣來源','tw'],['政府來源','gov'],['事實查核來源','factcheck'],['Gemini 引用過的網址','in_gemini_cited_url'],['Gemini 引用過的網域','in_gemini_cited_domain']].map(([l,k])=>row(l,[FS['octen.'+k],FS['jina.'+k]],{best:k==='n'?null:'high',f:x=>x.toFixed(2)})).join('');
+const fj=j=>{const f=R.fs[j];if(!f||!f.n)return `<p class="note">${j==='opus'?'Opus':'Carbon'}：尚無結果。</p>`;const m=f.means,b=f.better;return `<p style="margin:.8em 0 .2em"><b>${j==='opus'?'Opus':'Carbon'}</b>（${f.n} 題）</p>`+stk('較好的清單',[[ (b.octen||0)/f.n,'k'],[(b.tie||0)/f.n,'m'],[(b.jina||0)/f.n,'o']],`${b.octen||0}／${b.tie||0}／${b.jina||0}`)+`<div class="note" style="margin:-2px 0 6px 8.5em">Octen／平手／Jina。相關 ${m.octen_relevant}／${m.jina_relevant}，有用 ${m.octen_useful}／${m.jina_useful}（Octen／Jina）</div>`};
+document.getElementById('fsj').innerHTML=fj('opus')+fj('carbon')+'<div class="key" style="color:var(--mute)"><em style="--c:#8a9a94">Octen 較好</em><em style="--c:#8fb8a8">平手</em><em style="--c:var(--coral)">Jina 較好</em></div>'+(R.agreement.first_search.n?`<p class="note">兩個評審都判過的 ${R.agreement.first_search.n} 題，「哪份較好」的一致度 κ = ${R.agreement.first_search.kappa_better}。</p>`:'');
+
+const L=R.links;
+document.getElementById('lt').innerHTML=[['正常','ok'],['擋爬蟲','blocked'],['其他（逾時、連線錯誤）','other']].map(([l,k])=>row(l,ks.map(s=>L[s][k]||0))).join('')+row('已失效（404／410）',ks.map(s=>R.links_dead[s]),{best:'low',bad:1});
+
+const cmax=C.S0H;
+document.getElementById('costb').innerHTML=[
+['S0H，搜尋付費',C.S0H,`模型 $${MC.S0H.toFixed(3)} + Google 搜尋 ${S.S0H.mean_queries.toFixed(1)} 次 × $0.014`,'o'],
+['S0，搜尋付費',C.S0,`模型 $${MC.S0.toFixed(4)} + Google 搜尋 ${S.S0.mean_queries.toFixed(1)} 次 × $0.014`,''],
+['S0H，免費額度內',MC.S0H,'只付模型費（$1.5／$7.5 每百萬 token）','m'],
+['S0，免費額度內',MC.S0,'只付模型費（$0.5／$3 每百萬 token）','m'],
+['S3',C.S3,'模型 + Octen 搜尋 $0.001／次','k'],
+['S4',C.S4,`模型 + Jina 約 ${Math.round(S.S4.jina_tokens/S.S4.tasks/1000)}k token`,'k']].map(([k,v,d,c])=>hb(k,v,cmax,'$'+v.toFixed(3),c)+`<div class="note" style="margin:-4px 0 8px 8.5em">${d}</div>`).join('');
+document.getElementById('timeul').innerHTML=[`牆鐘時間中位數：${ks.map(k=>`${k} ${Math.round(S[k].median_wall)} 秒`).join('、')}；p90 分別是 ${ks.map(k=>Math.round(S[k].p90_wall)).join('、')} 秒。Haiku 組慢的一部分來自結果清理時的連線檢查，以及多回合工具呼叫；S0H 查得比 S0 多（${S.S0H.mean_queries.toFixed(1)} 對 ${S.S0.mean_queries.toFixed(1)} 次）。`,`單一請求 prompt 峰值：S3 中位數 ${(S.S3.median_peak/1000).toFixed(0)}k、最大 ${(S.S3.max_peak/1000).toFixed(0)}k，${S.S3.tasks_over_100k}/50 題超過 100k（上一輪 Octen 是 9/50，這次 highlight 減半到 256 token）。S4 中位數 ${(S.S4.median_peak/1000).toFixed(0)}k、最大 ${(S.S4.max_peak/1000).toFixed(0)}k。S0、S0H 的搜尋在 Google 端處理，不計入 prompt。`].map(t=>`<li>${t}</li>`).join('');
+const MM=mon('S0H',906,false);
+const MS=[['S0H，沒有免費額度','S0H',false,'o'],['S0H，含免費額度','S0H',true,''],['S0，含免費額度','S0',true,'m'],['S3','S3',true,'k'],['S4','S4',true,'k']];
+document.getElementById('month').innerHTML=U.months.map(([n,l])=>`<div style="margin:12px 0 2px;font-size:14px">每月 ${n} 次（${l}）</div>`+MS.map(([lab,k,fr,c])=>{const v=mon(k,n,fr);return hb(lab,v,MM,'$'+(v<10?v.toFixed(1):Math.round(v)),c)}).join('')).join('');
+const be=(g,k)=>{const per=MC[g]+U.per_query*S[g].mean_queries;return Math.ceil(U.free_queries*U.per_query/(per-C[k]))};
+const freeCalls=g=>Math.round(U.free_queries/S[g].mean_queries);
+document.getElementById('monthn').innerHTML=`<p class="note">Gemini 的 Google 搜尋每月前 5,000 次免費、之後每次 $0.014。S0 每次呼叫平均查 ${S.S0.mean_queries.toFixed(1)} 次，每月前約 ${freeCalls('S0')} 次呼叫只付模型費；S0H 查 ${S.S0H.mean_queries.toFixed(1)} 次，只有前約 ${freeCalls('S0H')} 次。<b>量少的月份 S0 最便宜</b>：10 月只有 276 次，S0 每月只付約 $${mon('S0',276).toFixed(1)} 的模型費。每月超過約 ${be('S0','S3')} 次時 S3 比 S0 便宜，超過約 ${be('S0','S4')} 次時 S4 比 S0 便宜。Haiku、Octen 和 Jina 都沒有每月重置的免費額度。</p>
+<p class="note"><b>Gemini 4 的搜尋價格還沒確認</b>，這裡照 Gemini 3 的條件算，且假設 S0H 取代 S0、獨用 5,000 次免費額度。若兩者並存或其他服務也用 Google 搜尋，S0H 實際能用的免費額度更少。</p>
+<p class="note"><b>實際用量</b>（帳單按美西時間，Langfuse 按 UTC；同一個 SKU）：10 月 investigator 被呼叫 276 次、送出 3,520 個查詢，帳單計 3,213 次、$0，其中約 26% 的查詢來自 preview 環境。11/1–25 是 444 次呼叫（每天 17.8 次，10 月的 1.9 倍）、帳單 4,876 次、$0；11/26–30 是 151 次呼叫（每天 30.2 次，全標 production）、帳單 1,378 次、$17.56。每次呼叫 10.5–12.8 個查詢，和本實驗 S0 一致；帳單次數約為 Langfuse 查詢數的 0.87–0.91 倍，所以這裡算的 S0、S0H 月成本略為高估。12 月的量主要是 cofacts.ai 改進實驗，不當作一般流量。</p>`;
+
+const PR=R.prompts;
+document.getElementById('pprod').textContent=PR.production.replace(/^\n+/,'').replace(/^ {4}/gm,'');
+document.getElementById('psys').textContent=PR.system;
+document.getElementById('poct').textContent=JSON.stringify(PR.octen,null,2);
+document.getElementById('pjina').textContent=JSON.stringify(PR.jina,null,2);
+
+const cal=R.calibration;
+document.getElementById('cal').innerHTML=['opus','carbon'].flatMap(j=>['S3','S4'].filter(s=>cal[j]&&cal[j][s]).map(s=>hb(`${j==='opus'?'Opus':'Carbon'} ${s}`,cal[j][s].recall,1,`${pc(cal[j][s].recall)}`)+`<div class="note" style="margin:-4px 0 8px 8.5em">${cal[j][s].n} 條中判為部分支持 ${cal[j][s].counts.partial||0}、不支持 ${cal[j][s].counts.not_supported||0}、支持 ${cal[j][s].counts.supported||0}</div>`)).join('');
+const cv=R.coverage;
+document.getElementById('cov').innerHTML=[[`逐句證據（共 ${cv.opus.evidence_items.toLocaleString()} 項）`,'evidence_items'],['整題比較，四方（50 題）','cases'],['第一次搜尋（50 題）','fs_rows']].map(([l,k])=>`<tr><td>${l}</td><td class="num">${cv.opus[k]}</td><td class="num">${cv.carbon[k]}</td></tr>`).join('');
+const A=R.agreement,CC=R.case.carbon,cn=R.case_n.carbon;
+document.getElementById('agr').innerHTML=`<ul>${[
+A.case.n?`整題比較：Carbon 已判 ${cn} 題。兩位評審排第一的系統相同 ${A.case.same_top}／${A.case.n} 題，四份的完整排名相同 ${A.case.same_full_ranking} 題，排名的平均 Spearman 相關 ${A.case.mean_spearman}。Carbon 也把 S0H 排第一 ${CC.S0H.first_place}／${cn} 題，平均名次 ${ks.map(k=>`${k} ${f2(CC[k].mean_rank)}`).join('、')}，方向和 Opus 相同。第一名的 κ 只有 ${A.case.kappa_top}，因為兩位評審幾乎都選 S0H，κ 對這種一面倒的分布很敏感。`:'整題比較：Carbon 尚未判。',
+'逐句證據：Carbon 沒有判（額度優先給整題比較）。',
+A.first_search.n?`第一次搜尋：${A.first_search.n} 題，「哪份較好」κ = ${A.first_search.kappa_better}。`:'第一次搜尋：Carbon 尚未判。'].map(t=>`<li>${t}</li>`).join('')}</ul>`;
+
+{const m=R.carbon_missing||[];document.getElementById('cmiss').innerHTML=m.length?`<b>Carbon 未評的整題比較（${m.length} 題）</b>：agy 的每週額度在 12/18 用完，以下各題只有 Opus 的判定：${m.join('、')}。上面所有 Carbon 數字只來自另外 ${50-m.length} 題。`:'';}
+const sp=[['Vertex（Gemini 重跑、分類、第一輪 Haiku、S0H）',21.4,25],['Anthropic API（第二輪 Haiku）',1.05,null],['Octen',2.59,3],['Jina 第二把 key（免費額度，token）',5.2,10]];
+document.getElementById('spend').innerHTML=sp.map(([n,v,c],i)=>`<div style="font-size:14px;margin-top:10px">${n}</div><div class="hb" style="grid-template-columns:minmax(0,1fr) 9em"><div class="t"><i style="width:${c?Math.min(v/c,1)*100:100*v/3}%"></i></div><span>${i==3?v+'M / '+c+'M':'$'+v+(c?' / $'+c:'（月 credit）')}</span></div>`).join('');
+}
+</script>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT={government_policy:'政府政策',current_events:'時事',health_medical:'健康醫療',scam_fraud:'詐騙',history_culture:'歷史文化',science_tech:'科學科技',economy_finance:'經濟',other:'其他',international:'國際'};
+const VL={supported:'支持',partial:'部分',not_supported:'不支持',cannot_judge:'無法判斷',answered:'回答',not_found:'找不到',missed:'漏掉'};
+const EL={not_in_evidence:'證據裡沒有',entity_or_attribution:'對象或機構錯',overgeneralised:'過度概括',conclusion_added:'下結論',number_or_date:'數字或日期錯',merged_sources:'混了兩個來源',other:'其他'};
+const vc=v=>`<span class="vc v-${esc(v)}">${esc(VL[v]||v||'—')}</span>`;
+const okUrl=u=>/^https?:\/\//.test(u)?u:'#';
+let C=[],cur=-1;
+const tab=document.getElementById('ctab'),cd=document.getElementById('cd'),q=document.getElementById('cq'),cc=document.getElementById('cc'),ld=document.getElementById('cload');
+const cnt=s=>{const c={supported:0,partial:0,not_supported:0};for(const e of s.ev)if(e.type!=='passage_page'&&c[e.v]!=null)c[e.v]++;return c};
+const cell=s=>{if(!s)return '';const c=cnt(s);return `${s.j.rank?`<span class="vc v-r${s.j.rank}">第 ${s.j.rank}</span>`:''} ${s.m.tw}／${s.m.n}<br><span class="note">${c.supported}／${c.partial}／<span class="${c.not_supported?'bad':''}">${c.not_supported}</span></span>`};
+const get=(c,id)=>c.sys.find(s=>s.id===id);
+function list(){
+  const t=q.value.trim().toLowerCase(),k=cc.value;
+  tab.innerHTML=C.map((c,i)=>[c,i]).filter(([c])=>(!k||c.cat===k)&&(!t||(c.input+c.sys.map(s=>s.content).join(' ')).toLowerCase().includes(t))).map(([c,i])=>`<tr data-i="${i}" class="${i===cur?'on':''}"><td><button type="button" data-i="${i}">${esc(c.id)}</button></td><td>${esc(CAT[c.cat]||c.cat)}${c.ts?'・時效':''}</td><td>${esc(c.input.slice(0,70))}…</td><td>${cell(get(c,'S0'))}</td><td>${cell(get(c,'S0H'))}</td><td>${cell(get(c,'S3'))}</td><td>${cell(get(c,'S4'))}</td></tr>`).join('');
+}
+function sysCard(s){
+  const j=s.j,bad=s.ev.filter(e=>e.type!=='passage_page'&&e.v!=='supported'),pp=s.ev.filter(e=>e.type==='passage_page');
+  const evl=s.id.startsWith('S0')?s.ev:bad;
+  return `<div class="sut"><h4>${esc(s.name)}${j.rank?` <span class="vc v-r${j.rank}">Opus 排名第 ${j.rank}</span>`:''}${j.crank?` <span class="vc v-null">Carbon 第 ${j.crank}</span>`:''}</h4>
+<div class="mt">查詢 ${s.m.q} 次・${s.m.wall} 秒・$${Number(s.m.cost).toFixed(4)}・台灣來源 ${s.m.tw}／${s.m.n}・有出處的句子 ${s.m.cov!=null?Math.round(s.m.cov*100)+'%':'—'}${s.m.dead?`・搜尋端丟掉死連結 ${s.m.dead}`:''}</div>
+<div style="font-size:14px">權威性 <b>${j.auth??'—'}</b>／5${j.found?`・最後回應的關鍵事實找到 <b>${j.found.filter(Boolean).length}／${j.found.length}</b>`:''}</div>
+${j.over&&j.over.length?`<details><summary>越權句 ${j.over.length}</summary><ul>${j.over.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></details>`:''}
+${j.kf&&j.kf.length?`<details><summary>評審列的關鍵事實 ${j.kf.length}</summary><ul>${j.kf.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></details>`:''}
+${j.extra&&j.extra.length?`<details><summary>最後回應沒用到的有用資訊 ${j.extra.length}</summary><ul>${j.extra.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></details>`:''}
+<details ${evl.length?'open':''}><summary>${s.id.startsWith('S0')?`抽查的 support ${s.ev.length}（讀原頁）`:`support ${s.ev.length-pp.length}，不完全支持 ${bad.length}`}</summary>${evl.length?`<ol>${evl.map(e=>`<li>${vc(e.v)}${e.e?` <span class="note">${esc(EL[e.e]||e.e)}</span>`:''} ${esc(e.c)}${e.n?`<span class="pb">${esc(e.n)}</span>`:''}</li>`).join('')}</ol>`:'<p class="note">全部被引文支持。</p>'}</details>
+${pp.length?`<details><summary>引文不在原頁上的疑似項 ${pp.length}（搜尋服務的問題）</summary><ol>${pp.map(e=>`<li>${vc(e.v)} ${esc(e.c.slice(0,160))}${e.n?`<span class="pb">${esc(e.n)}</span>`:''}</li>`).join('')}</ol></details>`:''}
+<details open><summary>報告全文（${s.content.length} 字）</summary><div class="rep">${esc(s.content)}</div></details>
+<details><summary>來源 ${s.sources.length} 則</summary><ol class="srcl">${s.sources.map(x=>`<li>${x.u?`<a href="${esc(okUrl(x.u))}" rel="noopener" target="_blank" class="${x.k!=='non_tw'?'k-tw':''}">${esc(x.t||x.u)}</a>`:esc(x.t)}</li>`).join('')}</ol></details></div>`;
+}
+function show(i,scroll){
+  cur=i;const c=C[i];list();cd.hidden=false;
+  const subq=c.subqs.length?`<div class="scroll"><table class="stack sq"><thead><tr><th>評審拆出的子問題</th>${c.sys.map(s=>`<th>${esc(s.id)}</th>`).join('')}</tr></thead><tbody>${c.subqs.map((t,k)=>`<tr><td>${esc(t)}</td>${c.sys.map(s=>`<td>${vc((s.j.subq||[])[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+  const fs=c.fs?`<details><summary>第一次搜尋：「${esc(c.fs.q)}」</summary>${['opus','carbon'].filter(j=>c.fs[j]).map(j=>`<p style="font-size:14px"><b>${j==='opus'?'Opus':'Carbon'}</b>：較好的是 <b>${{octen:'Octen',jina:'Jina',tie:'平手'}[c.fs[j].better]}</b>。相關 ${c.fs[j].octen_rel}／${c.fs[j].jina_rel}、有用 ${c.fs[j].octen_use}／${c.fs[j].jina_use}（Octen／Jina）。${esc(c.fs[j].why)}</p>`).join('')}<div class="cols">${['octen','jina'].map(v=>`<div><b style="font-size:14px">${v==='octen'?'Octen':'Jina'}</b><ol class="srcl">${(c.fs.lists[v]||[]).map(x=>`<li>${x.u?`<a href="${esc(okUrl(x.u))}" rel="noopener" target="_blank">${esc(x.t||x.u)}</a>`:esc(x.t)}</li>`).join('')}</ol></div>`).join('')}</div></details>`:'';
+  cd.innerHTML=`<div class="cnav"><button type="button" id="cprev">← 上一案</button><button type="button" id="cnext">下一案 →</button><b>${esc(c.id)}</b><span class="note">${esc(CAT[c.cat]||c.cat)}${c.ts?'・時效題':''}${c.tw?'・台灣在地':''}・${esc(c.date)}</span></div>
+<h3>輸入（writer → investigator）</h3><div class="inp">${esc(c.input)}</div>
+${c.final?`<details><summary>最後送出的查核回應（參考答案）</summary><div class="inp">${esc(c.final)}</div></details>`:''}
+<h3>評審判定</h3>${c.reasons?`<p><b>排名理由：</b>${esc(c.reasons)}</p>`:''}${c.creasons?`<p class="note"><b>Carbon：</b>${esc(c.creasons)}</p>`:'<p class="note">Carbon 未評這題（agy 每週額度用完）。</p>'}${subq}${fs}
+<div class="sbs">${c.sys.map(sysCard).join('')}</div>`;
+  document.getElementById('cprev').onclick=()=>show((cur-1+C.length)%C.length,true);
+  document.getElementById('cnext').onclick=()=>show((cur+1)%C.length,true);
+  if(location.hash!=='#'+c.id.toLowerCase())history.replaceState(null,'','#'+c.id.toLowerCase());
+  if(scroll)cd.scrollIntoView({block:'start'});
+}
+tab.addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(r)show(+r.dataset.i,true)});
+q.addEventListener('input',list);cc.addEventListener('change',list);
+const fromHash=()=>{const m=location.hash.match(/^#c(\d\d)$/i);if(m&&C.length){const i=C.findIndex(c=>c.id==='C'+m[1]);if(i>=0)show(i,true)}};
+addEventListener('hashchange',fromHash);
+(async()=>{try{
+  const r=await fetch('cases.json');const rd=r.body.getReader();let got=0,parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;ld.textContent=`載入案例資料中… ${(got/1048576).toFixed(1)} MB`}
+  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  C=JSON.parse(new TextDecoder().decode(buf));
+  [...new Set(C.map(c=>c.cat))].forEach(k=>{const op=document.createElement('option');op.value=k;op.textContent=CAT[k]||k;cc.append(op)});
+  ld.hidden=true;list();fromHash();
+}catch(e){ld.textContent='案例資料載入失敗。'}})();
+}
+</script>
+</body>
+</html>

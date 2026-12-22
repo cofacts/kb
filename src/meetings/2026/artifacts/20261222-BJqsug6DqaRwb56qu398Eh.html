@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片預覽 sprite 切圖試做</title>
+<meta name="claude:search" content="把一張 4×3 的影片預覽 sprite sheet 用 CSS 切成格子的試做頁。可拖曳調整寬度，切換橫式與直式影片，比較純 CSS 與加一點 JavaScript 兩種做法，並即時顯示每格在 2x 螢幕上的清晰度。附可複製的 CSS 與 cofacts.ai 的 Tailwind 元件草稿。">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d6170,#a3a7b8);--line:light-dark(#dcdfe8,#2a2d40);--acc:light-dark(#1d2bd8,#8a93ff);--panel:light-dark(#f3f4f8,#161828);--bad:light-dark(#b4231a,#ff8a80);--ok:light-dark(#11733a,#6fdc9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+pre{overflow-x:auto}code{overflow-wrap:anywhere}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px}
+h2{font-size:22px;margin:40px 0 8px}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:0 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbl{font-size:13px;color:var(--mute);margin-inline-end:6px}
+.range{display:flex;align-items:center;gap:10px;flex:1 1 320px}
+.range input{flex:1;min-height:44px;accent-color:var(--acc)}
+.range output{font-variant-numeric:tabular-nums;min-width:5.5em}
+.wrap{background:var(--panel);border-radius:14px;padding:16px;overflow-x:auto}
+.stage{margin:0 auto;max-width:100%}
+.meter{margin:12px 0 0;font-size:15px}
+.meter b{font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.table{display:grid;gap:0;border-top:1px solid var(--line);max-width:900px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.6fr) minmax(0,2fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row.h{font-size:13px;color:var(--mute)}
+.tag{font-weight:600}
+@media(max-width:600px){.row{grid-template-columns:1fr}.row.h{display:none}}
+.code{position:relative}
+.code pre{background:var(--panel);border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;margin:8px 0 0}
+.copy{position:absolute;right:8px;top:8px;font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.small{font-size:13px;color:var(--mute);max-width:80ch}
+figure{margin:12px 0 0}figure img{max-width:100%;max-height:200px;border-radius:6px;background:#000}
+
+/* ===== 要搬回 rumors-site 的部分 ===== */
+.vp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stage[data-vw=phone] .vp-grid{gap:8px}
+/* 加一點 JS：讀到橫式，手機才改 2×6 */
+.stage[data-vw=phone] .vp[data-orient=landscape] .vp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vp-cell{position:relative;overflow:hidden;border-radius:4px;background-repeat:no-repeat;background-size:400% 300%;background:#000 var(--sprite) no-repeat;background-size:400% 300%}
+/* 撐高度用的隱形圖：寬度 = 欄數/列數 = 4/3，高度剛好等於一格 */
+.vp-spacer{display:block;width:133.3333%;height:auto;visibility:hidden}
+/* 每格最高 180px：外框寬度 = min(原圖每格寬 × 欄數 + 格距, 可用寬度) */
+.vp-sizer{display:none}
+.vp-cap .vp-box{width:fit-content;max-width:100%}
+.vp-cap .vp-sizer{display:grid;height:0;overflow:hidden}
+.vp-sizer img{display:block;height:135px;width:auto;max-width:none}
+.vp-cap .vp-main{width:0;min-width:100%}
+.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+/* 仿 cofacts 文章內文容器（顏色取自 cofacts.ai token） */
+.art{--a-bg:light-dark(#fff,#111827);--a-border:light-dark(#d1d5db,#374151);--a-ink:light-dark(#111827,#f3f4f6);--a-ink2:light-dark(#374151,#d1d5db);--a-ink3:light-dark(#6b7280,#9ca3af);background:var(--a-bg);color:var(--a-ink2);border-radius:10px;padding:24px;display:grid;gap:16px;font-size:14px;line-height:1.7}
+.stage[data-vw=phone] .art{padding:16px;border-radius:0}
+.art-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--a-ink3)}
+.art-trans{border:1px solid var(--a-border);border-radius:5px;padding:12px 16px}
+.art-trans h3{margin:0 0 4px;font-size:14px;color:var(--a-ink)}
+.art-trans p{margin:0}
+.vp-n{position:absolute;left:5px;bottom:3px;font-size:12px;color:#fff;text-shadow:0 0 3px #000}
+</style>
+</head>
+<body>
+<main>
+<h1>一張 4×3 sprite，預設 4×3，手機橫式才 2×6</h1>
+<p class="lead">用 rumors-api#435 留言裡的兩張 PREVIEW sprite（12 格、每格高 180px）試做。下方仿 cofacts 文章的內文容器：開頭是影片預覽，下面是逐字稿。格子是真的 CSS，拖內文容器寬度就能看排法和清晰度怎麼變。</p>
+
+<div class="bar">
+  <span><span class="lbl">影片</span><span class="seg" id="srcSeg"></span></span>
+  <span><span class="lbl">做法</span><span class="seg" id="modeSeg"></span></span>
+  <span><span class="lbl">畫面</span><span class="seg" id="presetSeg"></span></span>
+</div>
+<div class="bar">
+  <label class="check" for="cap"><input type="checkbox" id="cap" checked>每格最高 180px（不放大超過原圖）</label>
+  <label class="range" for="w"><span class="lbl">內文容器寬度</span><input type="range" id="w" min="280" max="1040" step="4" value="720"><output id="wOut"></output></label>
+</div>
+
+<div class="wrap"><div class="stage" id="stage"><article class="art">
+  <div class="art-meta"><span>0 人想確認此訊息的真實性</span><span>首次回報於 1 天前</span></div>
+  <div id="media"></div>
+  <section class="art-trans"><h3>逐字稿：</h3><p>這裡會放影片的逐字稿。查核者可以對照上面的預覽格子，確認畫面和逐字稿講的是同一件事，再決定要不要點開影片細看。</p></section>
+</article></div></div>
+<p class="small">「畫面」決定斷點：手機是 768px 以下，和 cofacts.ai 的 <code>md:</code> 一樣看螢幕寬度。拖桿只改內文容器寬度。桌機的 720px 是從設計截圖估的。</p>
+<p class="meter" id="meter"></p>
+
+<h2>哪些純 CSS 就夠，哪裡要 JS</h2>
+<div class="table" id="table"></div>
+<p class="small">設計依據：12/15 週會轉述的 12/1 Discord 設計說明（手機 2 欄、直式影片手機可維持 4 欄）與 #435 review 留言的 258×144。我沒找到這個區塊的 Storybook 或 PR preview，所以格距和圓角是暫定值；斷點照 cofacts.ai 目前的規則（<code>md:</code> 768px，看視窗寬度）。內文容器的樣子參考 Morie 給的文章頁設計截圖，顏色用 cofacts.ai 的 token；我沒能打開 Penpot，細節可能和 Penpot 不同。</p>
+
+<h2>CSS</h2>
+<div class="code"><button class="copy" data-for="cssCode">複製</button><pre id="cssCode"></pre></div>
+
+<h2>cofacts.ai 元件草稿（Tailwind）</h2>
+<div class="code"><button class="copy" data-for="jsCode">複製</button><pre id="jsCode"></pre></div>
+<p class="small">照 cofacts/ai 的前端規則擬的：Tailwind 加 Cofacts token、mobile-first、桌機用 <code>md:</code>、class 用 <code>cn()</code> 合併。這個元件 Tailwind 寫得出來，不需要 CSS module。元件名稱、檔案位置和 props 是暫定的，沒有接真實資料，也還沒對過 Penpot。</p>
+
+<h2>用到的 sprite 原圖</h2>
+<figure><img id="sheetImg" alt="目前選用的 sprite sheet 原圖"><figcaption class="small" id="sheetCap"></figcaption></figure>
+<p class="small">兩張圖是 #435 留言貼的原圖，以 1:1 擷取。Lance 會後會再補圖，換上新圖時頁面不用改。</p>
+</main>
+
+<script>
+{
+const SRC = {
+  landscape:{name:'橫式',url:'landscape.jpg',fw:320,cap:'橫式 640×360、90 秒：1280×540，每格 320×180'},
+  portrait:{name:'直式',url:'portrait.jpg',fw:100,cap:'直式 540×960、55 秒：400×540，每格 100×180'}
+};
+const MODES = {css:'純 CSS',js:'加一點 JS'};
+const PRESETS = {desk:['桌機',720],phone:['手機 360',360]};
+const st = {src:'landscape',mode:'css',cap:true,vw:'desk'};
+const $ = id => document.getElementById(id);
+
+function seg(el, opts, onPick){
+  el.innerHTML = Object.entries(opts).map(([k,v])=>`<button type="button" data-k="${k}">${Array.isArray(v)?v[0]:(v.name||v)}</button>`).join('');
+  el.addEventListener('click', e=>{const b=e.target.closest('button'); if(b) onPick(b.dataset.k);});
+}
+seg($('srcSeg'),SRC,k=>{st.src=k;render();});
+seg($('modeSeg'),MODES,k=>{st.mode=k;render();});
+seg($('presetSeg'),PRESETS,k=>{st.vw=k;$('w').value=PRESETS[k][1];setW();});
+
+const pos = i => `${(i%4)/3*100}% ${Math.floor(i/4)/2*100}%`;
+
+function render(){
+  for(const [id,v] of [['srcSeg',st.src],['modeSeg',st.mode]]) for(const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.k===v);
+  const s = SRC[st.src];
+  $('media').innerHTML = `<div class="vp${st.cap?' vp-cap':''}" id="vp" style="--sprite:url('${s.url}')"><div class="vp-box"><div class="vp-grid vp-sizer" aria-hidden="true">${
+    Array.from({length:4},()=>`<img src="${s.url}" alt="">`).join('')
+  }</div><div class="vp-grid vp-main">${
+    Array.from({length:12},(_,i)=>`<div class="vp-cell" style="background-position:${pos(i)}"><img class="vp-spacer" src="${s.url}" alt=""${i===0?' id="probe"':''}><span class="vp-n">${i+1}</span></div>`).join('')
+  }</div></div></div>`;
+  if(st.mode==='js'){
+    // 這就是全部的 JS：圖載入後看每格寬高，橫式就加一個標記
+    const img=$('probe');
+    const mark=()=>{ if(img.naturalWidth/4 > img.naturalHeight/3) $('vp').dataset.orient='landscape'; measure(); };
+    img.complete ? mark() : img.addEventListener('load',mark,{once:true});
+  }
+  $('sheetImg').src=s.url; $('sheetCap').textContent=s.cap;
+  setW();
+}
+function setW(){
+  const w=+$('w').value; $('wOut').textContent=w+' px'; $('stage').style.width=w+'px';
+  $('stage').dataset.vw=st.vw==='phone'?'phone':'desk';
+  for(const b of $('presetSeg').children) b.setAttribute('aria-pressed', b.dataset.k===st.vw);
+  requestAnimationFrame(measure);
+}
+$('w').addEventListener('input',setW);
+$('cap').addEventListener('change',e=>{st.cap=e.target.checked;render();});
+
+function measure(){
+  const c=document.querySelector('.vp-cell'); if(!c) return;
+  const r=c.getBoundingClientRect(); if(!r.width) return;
+  const s=SRC[st.src], cols=getComputedStyle(document.querySelector('.vp-main')).gridTemplateColumns.split(' ').length;
+  const d=s.fw/r.width, total=document.querySelector('.vp-main').getBoundingClientRect().height;
+  $('meter').innerHTML = `${cols} 欄，每格 <b>${r.width.toFixed(0)}×${r.height.toFixed(0)}</b> CSS px，整塊高 <b>${total.toFixed(0)}</b> px。原圖每格寬 ${s.fw}px → 密度 <b class="${d>=1.9?'ok':'bad'}">${d.toFixed(2)}x</b>（2x 螢幕要約 2.0 才清楚）`;
+}
+const ro=new ResizeObserver(measure); ro.observe($('stage'));
+
+const ROWS = [
+  ['任意寬度等比縮放','純 CSS','每格寬度跟著頁面寬度走，高度由隱形圖撐出來，不用寫死 px。'],
+  ['預設 4×3','純 CSS','不管寬度、橫直都先排 4×3，JS 還沒跑或沒跑成功也排得對，最壞只是手機上橫式格子小一點。'],
+  ['手機 2×6 照順序排','純 CSS','每格各自用 background-position 指定第幾格，所以 2 欄時就是 1-2、3-4…照順序排，不會左右交錯。'],
+  ['每格比例自動對（橫式 16:9、直式 5:9）','純 CSS','隱形圖寬度設成欄數÷列數（133.33%），它的高度剛好是一格的高度，不需要事先知道影片橫直。前提是 sprite 固定 4×3。'],
+  ['每格最高 180px（不放大超過原圖）','純 CSS','多放一排高度為 0 的隱形圖，每張高 135px，寬度剛好是原圖一格的寬，排法和格距跟正式格子一樣。外框用 fit-content 取「這排的寬」和「可用寬度」的較小值，正式格子再撐滿外框。橫式在 1040px 以內的內文容器本來就不到 180px 高，所以只有直式看得出差別。'],
+  ['橫式影片在手機改成 2×6','要 JS','CSS 讀不到圖片的長寬比，沒辦法依橫直換欄數。JS 在圖載入後比一下每格寬高（寬 > 高就算橫式）加一個標記，CSS 再只在窄畫面把有標記的改成 2 欄。直式在手機維持 4 欄。'],
+  ['直式影片在桌機','純 CSS','不限高時照全寬 4 欄排，720px 的內文容器每格約 159×286，原圖每格只有 100px 寬，會糊。勾選「每格最高 180px」後每格 100×180，整塊約 436px 寬、靠左。'],
+  ['2x 螢幕清晰度','看容器寬','以 720px 的內文容器來看，橫式桌機每格約 159px、手機 2 欄約 160px，原圖 320px 都有 2x。直式在手機 4 欄每格約 76px，原圖 100px 只有 1.3x。內文容器若放寬到 1040px，橫式每格約 239px，只剩 1.3x。']
+];
+$('table').innerHTML = `<div class="row h"><span>情況</span><span>結果</span><span>說明</span></div>` + ROWS.map(([a,b,c])=>`<div class="row"><span>${a}</span><span class="tag ${b==='純 CSS'?'ok':'bad'}">${b}</span><span>${c}</span></div>`).join('');
+
+$('cssCode').textContent = `/* 純 CSS 版；cofacts.ai 實作請看下一段的 Tailwind 寫法 */
+.vp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));   /* 預設 4×3 */
+  gap: 12px;
+}
+@media (max-width: 767.98px) {
+  .vp-grid { gap: 8px; }
+  /* 特例：JS 判斷是橫式，手機才改 2×6 */
+  .vp[data-orient="landscape"] .vp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 每一格：整張 sprite 當背景，放大成 4×3 倍，再移到第 i 格 */
+.vp-cell {
+  overflow: hidden;
+  background: #000 var(--sprite) no-repeat;
+  background-size: 400% 300%;
+  /* 第 i 格：col = i % 4，row = floor(i / 4)
+     background-position: col/3*100% row/2*100% */
+}
+/* 撐高度：同一張圖，寬 = 4/3 倍格寬，高度就剛好是一格 */
+.vp-spacer { display: block; width: 133.3333%; height: auto; visibility: hidden; }
+
+/* 每格最高 180px（不放大超過原圖）
+   <div class="vp-box">
+     <div class="vp-grid vp-sizer">4 張同一張 sprite 的 img</div>
+     <div class="vp-grid vp-main">12 格</div>
+   </div> */
+.vp-box { width: fit-content; max-width: 100%; }  /* 取「原圖寬」和「可用寬」較小的 */
+.vp-sizer { height: 0; overflow: hidden; }         /* 只用來量寬度，不佔高度 */
+/* sprite 高 540 = 3 × 180；縮到高 135px 時，寬度剛好是原圖一格的寬（W / 4） */
+.vp-sizer img { display: block; height: 135px; width: auto; max-width: none; }
+.vp-main { width: 0; min-width: 100%; }            /* 不影響外框寬度，再撐滿外框 */`;
+
+$('jsCode').textContent = `import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLingui } from '@lingui/react/macro'
+import { cn } from '@/lib/utils'
+
+const COLS = 4
+const ROWS = 3
+
+// 每格寬大於高就算橫式
+const isLandscapeSprite = (img: HTMLImageElement) =>
+  img.naturalWidth / COLS > img.naturalHeight / ROWS
+
+type Props = {
+  previewUrl: string
+  className?: string
+}
+
+export function VideoPreviewSprite({ previewUrl, className }: Props) {
+  const { t } = useLingui()
+  // 預設 4×3；只有手機上的橫式影片改成 2×6
+  const [isLandscape, setIsLandscape] = useState(false)
+  const probeRef = useRef<HTMLImageElement>(null)
+
+  // React 在 hydrate 後才接上 onLoad，圖若已先從快取載入完，onLoad 不會觸發，這裡補判斷一次
+  useEffect(() => {
+    const img = probeRef.current
+    if (img?.complete && img.naturalWidth) setIsLandscape(isLandscapeSprite(img))
+  }, [previewUrl])
+
+  const gridClass = cn(
+    'grid grid-cols-4 gap-spacing-8 md:gap-spacing-12',
+    isLandscape && 'max-md:grid-cols-2',
+  )
+
+  return (
+    <div
+      role="img"
+      aria-label={t\`Video preview, 12 frames\`}
+      // 寬度取「原圖每格寬 × 欄數 + 格距」和可用寬度的較小值，每格最高 180px，不放大
+      className={cn('w-fit max-w-full', className)}
+    >
+      {/* 量寬度用：sprite 高 540 = 3 × 180，縮到 135px 高時寬度剛好是原圖一格的寬 */}
+      <div aria-hidden className={cn(gridClass, 'h-0 overflow-hidden')}>
+        {Array.from({ length: COLS }, (_, i) => (
+          <img key={i} src={previewUrl} alt="" className="block h-[135px] w-auto max-w-none" />
+        ))}
+      </div>
+      <div className={cn(gridClass, 'w-0 min-w-full')}>
+        {Array.from({ length: COLS * ROWS }, (_, i) => (
+          <div
+            key={i}
+            className="overflow-hidden rounded-radius-5 bg-surface-dark bg-(image:--sprite) bg-(position:--pos) bg-[length:400%_300%] bg-no-repeat"
+            style={
+              {
+                '--sprite': \`url(\${previewUrl})\`,
+                '--pos': \`\${((i % COLS) / (COLS - 1)) * 100}% \${(Math.floor(i / COLS) / (ROWS - 1)) * 100}%\`,
+              } as CSSProperties
+            }
+          >
+            {/* 撐高度：寬 = 欄數 / 列數，高度剛好一格。max-w-none 蓋掉 preflight 的 max-width: 100% */}
+            <img
+              src={previewUrl}
+              alt=""
+              className="invisible block h-auto w-[133.3333%] max-w-none"
+              ref={i === 0 ? probeRef : undefined}
+              onLoad={i === 0 ? (e) => setIsLandscape(isLandscapeSprite(e.currentTarget)) : undefined}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}`;
+
+document.addEventListener('click', async e=>{
+  const b=e.target.closest('.copy'); if(!b) return;
+  try{ await navigator.clipboard.writeText($(b.dataset.for).textContent); b.textContent='已複製'; }
+  catch(_){ b.textContent='無法複製'; }
+  setTimeout(()=>b.textContent='複製',1500);
+});
+render();
+}
+</script>
+</body>
+</html>
