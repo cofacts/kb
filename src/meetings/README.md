@@ -2,6 +2,7 @@
 
 ## 2026
 
+- [1222 investigator換S0H、影片功能上線順序、cofacts.ai下一版release、每週回饋與校稿日期、rumors-api nightly test、清除🚧分類、小聚檢討、12月GCP超支與Production週報](./2026/20261222.md)
 - [1215 Wayback補存檔結果、rumors-api三個PR review、影片sprite、清除🚧分類、背景續跑ai#213上線與後續PR、ai#232 CategoryDialog由Yutin接手、cofacts.ai改進報告實驗2–4、12月GCP超支與Production週報、12月小聚籌備](./2026/20261215.md)
 - [1211 今天日期修復ai#226、url-resolver與rumors-api SSRF修補、Lance i18n與Storybook取代Penpot、Track 2 /article/:id、背景續跑ai#213 review、cofacts.ai改進報告與讀全文handover、12月小聚籌備、Production週報與GCP預算](./2026/20261211.md)
 - [1201 資安advisory與watch設定、Wayback補存script、cofacts.ai週review、Opus查證經驗改寫prompt、url-resolver與AI抓網頁、kNN上線load與純URL不存向量、Hybrid search backfill完成、12月小聚、人權日攤位](./2026/20261201.md)
