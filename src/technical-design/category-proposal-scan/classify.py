@@ -3,9 +3,11 @@
 usage:
   CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_AUTH_TOKEN=... \
     python3 classify.py run <recent.jsonl> <scores.jsonl> [最多幾則]
+    python3 classify.py run-all <recent.jsonl> <scores.jsonl> [最多幾則]
   python3 classify.py report <scores.jsonl> [門檻，預設 0.75]
 
-run 只讀取公開訊息並寫本機檔案，不會改 Cofacts 資料。中斷後重跑會跳過已完成的訊息。
+run 只判斷有初步標記的訊息，用來比較；run-all 判斷檔案裡的全部訊息，用於每週掃描。
+兩者都只讀取公開訊息並寫本機檔案，不會改 Cofacts 資料。中斷後重跑會跳過已完成的訊息。
 """
 import json
 import os
@@ -58,14 +60,12 @@ def ask_jev(text):
         time.sleep(2**attempt)
 
 
-def run(articles_path, out_path, limit=None):
+def run(articles_path, out_path, limit=None, only_labeled=True):
     articles = {a["id"]: a for a in read_jsonl(articles_path)}
     done = {r["id"] for r in read_jsonl(out_path)} if os.path.exists(out_path) else set()
-    # 只跑有初步標記的訊息，才能比較
+    ids = [r["id"] for r in read_jsonl(os.path.join(HERE, "labeled.jsonl"))] if only_labeled else list(articles)
     todo = [
-        r["id"]
-        for r in read_jsonl(os.path.join(HERE, "labeled.jsonl"))
-        if r["id"] not in done and (articles.get(r["id"], {}).get("text") or "").strip()
+        id_ for id_ in ids if id_ not in done and (articles.get(id_, {}).get("text") or "").strip()
     ][:limit]
     print(f"要判斷 {len(todo)} 則，已完成 {len(done)} 則")
     with open(out_path, "a") as out, ThreadPoolExecutor(8) as pool:
@@ -90,8 +90,8 @@ def report(scores_path, threshold=0.75):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if len(args) >= 3 and args[0] == "run":
-        run(args[1], args[2], int(args[3]) if len(args) > 3 else None)
+    if len(args) >= 3 and args[0] in ("run", "run-all"):
+        run(args[1], args[2], int(args[3]) if len(args) > 3 else None, args[0] == "run")
     elif len(args) >= 2 and args[0] == "report":
         report(args[1], float(args[2]) if len(args) > 2 else 0.75)
     else:

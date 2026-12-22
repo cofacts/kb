@@ -27,7 +27,7 @@ timestamp: "2026-12-22T23:00:00+08:00"
 
 「反移工」「反移民」「疫苗陰謀論」是依 bil 的需求設定的立場型分類，和現有以主題為主的分類不同：
 
-- 自動標記等於公開判定訊息的立場，標錯的代價較高。建議這三類**先經編輯確認再公開**，等實測 precision 足夠後才自動標。
+- 自動標記等於公開判定訊息的立場，標錯的代價較高。bil 已決定這三類**先用試算表由編輯確認，再公開**（2026-12-22）。
 - 中立說明移工新制或疫苗資格的訊息不會進入這三類，仍依現有分類處理。
 
 ## 方法
@@ -117,7 +117,7 @@ Freedom House 的定義是「[governments reaching across borders to silence dis
 | 組 | 標籤 | 超過門檻後 |
 |---|---|---|
 | 主題分類 | 軍事國防、國際關係、COVID-19 | 寫入 `articleCategories` |
-| 立場分類 | 反移工、反移民、疫苗陰謀論 | 初期由編輯確認後才寫入 |
+| 立場分類 | 反移工、反移民、疫苗陰謀論 | 匯出試算表，編輯填「同意」後才寫入 |
 | 內部標記 | 跨國鎮壓、談論境外影響 | 只存分數，供覆核與研究 |
 
 待確認與內部標記的分數可以和 #416 規劃的 `CATEGORY` 型 AIResponse 放在一起；實作前要先確認該資料是否會從公開 API 讀到。
@@ -130,6 +130,7 @@ Freedom House 的定義是「[governments reaching across borders to silence dis
 | `labels_v2.py` | 8 個標籤的定義與題目，要調整分類就改這個檔 |
 | `labeled.jsonl` | 1,120 則的初步標記，只存訊息 ID，不含內文 |
 | `classify.py` | 呼叫 Jev 並和初步標記比較 |
+| `review.py` | 匯出待確認的試算表，並彙整編輯的結果 |
 
 ```bash
 cd src/technical-design/category-proposal-scan
@@ -146,6 +147,17 @@ python3 classify.py run recent.jsonl scores.jsonl
 python3 classify.py report scores.jsonl 0.75
 ```
 
+### 每週編輯確認流程
+
+1. 用 `fetch.py` 抓最近一週的訊息到 `recent.jsonl`，並用新的 `scores.jsonl`。
+2. `python3 classify.py run-all recent.jsonl scores.jsonl`
+3. `python3 review.py export recent.jsonl scores.jsonl review-20261229.csv`
+4. 編輯用 Excel 或 Google 試算表開啟，在「編輯確認」欄填「同意」或「不同意」，存回 CSV。
+5. `python3 review.py approve review-20261229.csv approved.jsonl`，會列出各類準確率，並只輸出「同意」的項目。
+6. 把 `approved.jsonl` 寫入 Cofacts。**這一步還沒有程式**，要等三個分類在 production 建立、取得分類 ID 後再做。
+
+準確率穩定達 90% 以上的類別，可以再討論是否改為自動公開。這裡的準確率只看模型標出來的訊息，看不出漏標多少。
+
 以既有實測的每篇 US$0.000176 估算，1,120 則約 US$0.2。`classify.py` 目前只用模擬伺服器測過流程，沒有真正的準確率數字。
 
 ## 限制
@@ -158,8 +170,7 @@ python3 classify.py report scores.jsonl 0.75
 
 ## 需要決定的事
 
-1. 是否新增反移工、反移民、疫苗陰謀論、軍事國防四個分類，並把「跨國互動」改名為「國際關係」？
-2. 三個立場分類初期是否先經編輯確認？
-3. 跨國鎮壓、FIMI 是否同意先只作內部標記？
+1. 是否新增反移工、反移民、疫苗陰謀論、軍事國防四個分類（需會議確認），並把「跨國互動」改名為「國際關係」？
+2. 跨國鎮壓、FIMI 是否同意先只作內部標記？
 
 決定後的下一步：人工覆核 `labeled.jsonl` → 用 Jev 實測並調整題目 → 併入 rumors-api#416。
