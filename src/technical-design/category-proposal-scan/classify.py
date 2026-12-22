@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "jev-topic-classifier-evaluation"))
 from labels import build_state  # noqa: E402  沿用既有的前言與 4,000 字截斷
-from labels_v2 import LABELS, build_questions  # noqa: E402
+from labels_v2 import LABELS, PARTIES, build_questions  # noqa: E402
 
 API = os.environ.get("CLOUDFLARE_API_BASE", "https://api.cloudflare.com/client/v4")
 
@@ -80,6 +80,9 @@ def report(scores_path, threshold=0.75):
     print(f"共 {len(rows)} 則，門檻 {threshold}")
     print("| 標籤 | 初步標記 | 模型標記 | 一致 | precision | recall |\n|---|---:|---:|---:|---:|---:|")
     for key, (title, *_) in LABELS.items():
+        if key in PARTIES:  # labeled.jsonl 還沒有政黨的標記，無法計算
+            print(f"| {title} | 尚未標記 | — | — | — | — |")
+            continue
         actual = {r["id"] for r in rows if key in truth[r["id"]]}
         predicted = {r["id"] for r in rows if r["scores"][key] >= threshold}
         hit = len(actual & predicted)

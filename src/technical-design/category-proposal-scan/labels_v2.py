@@ -1,7 +1,8 @@
 """新分類提案的題目定義。格式與 ../jev-topic-classifier-evaluation/labels.py 的題目 B 相同。
 
-分兩組：
+分三組：
 - TOPICS：正式分類候選。
+- PARTIES：「台灣政治、政黨」的子分類，可同時標多個。小黨例子太少，只標上層分類。
 - INTERNAL：數量太少，先作為內部標記，不公開。
 """
 
@@ -53,6 +54,28 @@ TOPICS = {
     ),
 }
 
+
+
+def party(name, people):
+    """三個政黨用同一套寫法，只換黨名與人物，避免標準不一致。"""
+    return (
+        f"談論{name}",
+        "目標編輯：各政黨支持者與反對者、政治從業人員。"
+        "此分類只表示訊息在談這個政黨，不代表訊息由該黨發布，也不代表支持或反對。",
+        f"訊息的重點之一是{name}，或以該黨身分活動的政治人物、候選人、民意代表（例如{people}），"
+        "不論是批評、支持或報導",
+        f"訊息只順帶提到{name}一次；或只談政府政策、機關，沒有談到政黨或其政治人物",
+    )
+
+
+PARTIES = {
+    "kmt": party("國民黨", "蔣萬安、鄭麗文、盧秀燕"),
+    "dpp": party("民進黨", "賴清德、沈伯洋、蘇巧慧"),
+    "tpp": party("民眾黨", "柯文哲、黃國昌"),
+}
+# 標到任何一個政黨時，也要標上層的「台灣政治、政黨」
+PARTY_PARENT_ID = "oT2o7nEBrIRcahlYKQoM"
+
 INTERNAL = {
     "tnr": (
         "跨國鎮壓",
@@ -62,7 +85,7 @@ INTERNAL = {
     ),
 }
 
-LABELS = {**TOPICS, **INTERNAL}
+LABELS = {**TOPICS, **PARTIES, **INTERNAL}
 
 
 def build_questions():
