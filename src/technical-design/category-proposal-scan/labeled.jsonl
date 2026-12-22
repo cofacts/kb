@@ -1,4 +1,4 @@
-{"id": "-THTQqEBEY7yIwhpIXMZ", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "-THTQqEBEY7yIwhpIXMZ", "stratum": "keyword", "labels": []}
 {"id": "-jG8YaEBEY7yIwhpaafk", "stratum": "random", "labels": []}
 {"id": "-jGMHqEBEY7yIwhp8T1S", "stratum": "keyword", "labels": ["intl"]}
 {"id": "0DE3T6EBEY7yIwhphYky", "stratum": "random", "labels": []}
@@ -6,10 +6,10 @@
 {"id": "0TE3T6EBEY7yIwhpiInv", "stratum": "random", "labels": []}
 {"id": "0TFXXqEBEY7yIwhpaaLS", "stratum": "keyword", "labels": ["influence"]}
 {"id": "0jId8qEBEY7yIwhpxJXT", "stratum": "random", "labels": []}
-{"id": "100p6zxdss59v", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
-{"id": "107mbv1pe9rgn", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "100p6zxdss59v", "stratum": "keyword", "labels": ["anti_immigrant"]}
+{"id": "107mbv1pe9rgn", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "10jug5e4eq5oj", "stratum": "random", "labels": []}
-{"id": "10p8oau1haq4e", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "10p8oau1haq4e", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "10q6zg3sbhdko", "stratum": "random", "labels": []}
 {"id": "10ww2j2t3fczd", "stratum": "keyword", "labels": []}
 {"id": "10yv010fgss5", "stratum": "keyword", "labels": []}
@@ -18,7 +18,7 @@
 {"id": "119ai6vnrixvb", "stratum": "keyword", "labels": ["intl"]}
 {"id": "11byw4n5pbikk", "stratum": "keyword", "labels": []}
 {"id": "11ihzbx48qq87", "stratum": "random", "labels": []}
-{"id": "11o5lf0dpfzwj", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "11o5lf0dpfzwj", "stratum": "keyword", "labels": []}
 {"id": "127fkt2t21cvt", "stratum": "keyword", "labels": []}
 {"id": "128hhxkfsdt3k", "stratum": "random", "labels": []}
 {"id": "12aa1jk2s8w80", "stratum": "keyword", "labels": []}
@@ -40,7 +40,7 @@
 {"id": "1658kfq60xxiw", "stratum": "keyword", "labels": []}
 {"id": "165tq9l4t8mq9", "stratum": "keyword", "labels": ["intl"]}
 {"id": "169vth8ggvuxs", "stratum": "random", "labels": []}
-{"id": "16ng5usnwkew4", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "16ng5usnwkew4", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "16o09it8vexwj", "stratum": "random", "labels": []}
 {"id": "16o2xf8nzdulo", "stratum": "keyword", "labels": []}
 {"id": "16shd2i602dpj", "stratum": "keyword", "labels": ["intl"]}
@@ -58,7 +58,7 @@
 {"id": "19ds5biid058i", "stratum": "keyword", "labels": []}
 {"id": "19hyqehcfwkdh", "stratum": "keyword", "labels": []}
 {"id": "19j9oypibmu2a", "stratum": "keyword", "labels": []}
-{"id": "19sxkh1c79u69", "stratum": "keyword", "labels": ["intl", "influence", "tnr_borderline"]}
+{"id": "19sxkh1c79u69", "stratum": "keyword", "labels": ["influence", "intl", "tnr_borderline"]}
 {"id": "19udn8sux7pzr", "stratum": "random", "labels": []}
 {"id": "19y4ursm5i217", "stratum": "keyword", "labels": []}
 {"id": "1TJs2aEBEY7yIwhpB2og", "stratum": "random", "labels": []}
@@ -66,7 +66,7 @@
 {"id": "1a2jldvzqkik", "stratum": "keyword", "labels": []}
 {"id": "1a2vd3vuyl03v", "stratum": "keyword", "labels": []}
 {"id": "1a7y8i9sripdz", "stratum": "keyword", "labels": []}
-{"id": "1a89pcdm5marr", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "1a89pcdm5marr", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "1aacejgtqlbuf", "stratum": "keyword", "labels": ["intl"]}
 {"id": "1aaxsn3czihzi", "stratum": "keyword", "labels": ["intl"]}
 {"id": "1adbjoya97c1a", "stratum": "keyword", "labels": []}
@@ -80,7 +80,7 @@
 {"id": "1bpykd8sejdg7", "stratum": "keyword", "labels": []}
 {"id": "1bv08f6f01kzz", "stratum": "keyword", "labels": []}
 {"id": "1c1avo4snvjz3", "stratum": "keyword", "labels": []}
-{"id": "1c6hr033zvfvh", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "1c6hr033zvfvh", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "1cole063ii4ks", "stratum": "keyword", "labels": []}
 {"id": "1cvqcw2ja4son", "stratum": "keyword", "labels": []}
 {"id": "1d41n9c92diic", "stratum": "keyword", "labels": []}
@@ -111,10 +111,10 @@
 {"id": "1gqhiogu6liia", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "1gwm07rcsjgwp", "stratum": "keyword", "labels": ["intl"]}
 {"id": "1h0tpfjyc8ies", "stratum": "keyword", "labels": []}
-{"id": "1h4gbakko5ogk", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "1h4gbakko5ogk", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "1hbsy9a7ujf84", "stratum": "random", "labels": []}
 {"id": "1hdaxaxow58k6", "stratum": "random", "labels": []}
-{"id": "1hkfqw9ejud1f", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "1hkfqw9ejud1f", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "1hlynwdqtoyfs", "stratum": "random", "labels": []}
 {"id": "1hruw3xnhgqns", "stratum": "keyword", "labels": []}
 {"id": "1huoomjc431m9", "stratum": "keyword", "labels": []}
@@ -124,7 +124,7 @@
 {"id": "1il99tj4rqcvc", "stratum": "random", "labels": []}
 {"id": "1ipbss3pzpd95", "stratum": "keyword", "labels": []}
 {"id": "1iqrdfyldb6de", "stratum": "random", "labels": []}
-{"id": "1ithdnxj1bmoo", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "1ithdnxj1bmoo", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "1j5ku7sj2j1le", "stratum": "keyword", "labels": []}
 {"id": "1j78lpxwiucws", "stratum": "keyword", "labels": []}
 {"id": "1jHMU6EBEY7yIwhpoJC2", "stratum": "keyword", "labels": ["military"]}
@@ -138,7 +138,7 @@
 {"id": "1kdv7r7l1hnkx", "stratum": "random", "labels": []}
 {"id": "1kewh8mu95lw9", "stratum": "keyword", "labels": []}
 {"id": "1kijmhyx80xfw", "stratum": "keyword", "labels": []}
-{"id": "1knsxal5r5ujp", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "1knsxal5r5ujp", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "1l2e7m4dtpxph", "stratum": "random", "labels": []}
 {"id": "1l5enzy9rrx43", "stratum": "random", "labels": []}
 {"id": "1l7pjox91v83m", "stratum": "keyword", "labels": []}
@@ -150,14 +150,14 @@
 {"id": "1m0vcn3cwwdhp", "stratum": "keyword", "labels": ["intl"]}
 {"id": "1mjwwfimy4zdo", "stratum": "random", "labels": []}
 {"id": "1mkl6i4g5t7ws", "stratum": "keyword", "labels": []}
-{"id": "1mqb450mwkq4a", "stratum": "keyword", "labels": ["intl", "influence"]}
+{"id": "1mqb450mwkq4a", "stratum": "keyword", "labels": ["influence", "intl"]}
 {"id": "1mudg5qgmtrse", "stratum": "keyword", "labels": ["influence"]}
 {"id": "1mwp513r46vpo", "stratum": "keyword", "labels": ["intl"]}
 {"id": "1nax7ahd492xl", "stratum": "keyword", "labels": []}
 {"id": "1no2847owsrbx", "stratum": "keyword", "labels": []}
 {"id": "1nst9miqsli7j", "stratum": "random", "labels": []}
 {"id": "1nxgs093twmo9", "stratum": "random", "labels": []}
-{"id": "1o2458cxiyi73", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "1o2458cxiyi73", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "1o2z1axv3qjkp", "stratum": "keyword", "labels": []}
 {"id": "1ofm6iyjxbbrq", "stratum": "keyword", "labels": []}
 {"id": "1oj5rpphzqjs9", "stratum": "keyword", "labels": []}
@@ -186,7 +186,7 @@
 {"id": "1sgqitp2tx3w1", "stratum": "keyword", "labels": []}
 {"id": "1slcy1giyb5xa", "stratum": "keyword", "labels": ["military"]}
 {"id": "1sv2q3n6fyrbz", "stratum": "random", "labels": []}
-{"id": "1sxql4eeeu7d6", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "1sxql4eeeu7d6", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "1twzpeuhjn7uy", "stratum": "random", "labels": []}
 {"id": "1tzl0u8ajhru2", "stratum": "keyword", "labels": []}
 {"id": "1ubc63h76j6cp", "stratum": "keyword", "labels": ["intl"]}
@@ -202,7 +202,7 @@
 {"id": "1vlqdrc0ixqe3", "stratum": "keyword", "labels": ["military"]}
 {"id": "1vs3bxvwh8i0b", "stratum": "random", "labels": []}
 {"id": "1vw333hssv1nf", "stratum": "random", "labels": []}
-{"id": "1w2076lkso5m7", "stratum": "keyword", "labels": []}
+{"id": "1w2076lkso5m7", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "1wfst580vcjdl", "stratum": "random", "labels": []}
 {"id": "1wgsbhwrdecbc", "stratum": "keyword", "labels": []}
 {"id": "1wqxebr4l8ly4", "stratum": "keyword", "labels": []}
@@ -241,16 +241,16 @@
 {"id": "2224fgepbbzy5", "stratum": "keyword", "labels": []}
 {"id": "22gvkm79kaeow", "stratum": "keyword", "labels": []}
 {"id": "22vnmq8ylrlyz", "stratum": "keyword", "labels": []}
-{"id": "22yv90875c43w", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "22yv90875c43w", "stratum": "keyword", "labels": []}
 {"id": "234d5y1uergrf", "stratum": "random", "labels": []}
-{"id": "235xru1pugcyc", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "235xru1pugcyc", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "23gk5v2lejjvr", "stratum": "keyword", "labels": ["military"]}
 {"id": "23jadk9sdskzd", "stratum": "random", "labels": []}
 {"id": "23k6aoang8qun", "stratum": "keyword", "labels": ["intl"]}
 {"id": "24d30knmw7x14", "stratum": "keyword", "labels": ["intl"]}
 {"id": "24qc97kx7nuun", "stratum": "keyword", "labels": []}
 {"id": "250dxvx71pyq7", "stratum": "random", "labels": []}
-{"id": "2544dlytdel4j", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "2544dlytdel4j", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "25q4u5r70s9d9", "stratum": "keyword", "labels": ["intl"]}
 {"id": "25rgn0onsrd4j", "stratum": "random", "labels": []}
 {"id": "25up3t0zj2b74", "stratum": "keyword", "labels": []}
@@ -259,7 +259,7 @@
 {"id": "262fbby4aujun", "stratum": "keyword", "labels": []}
 {"id": "263g4w7yy02v1", "stratum": "random", "labels": []}
 {"id": "264rbk34bukve", "stratum": "keyword", "labels": ["intl"]}
-{"id": "2671916hcpm5f", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "2671916hcpm5f", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "26bifmgh7biwp", "stratum": "keyword", "labels": []}
 {"id": "26cad3n3b1rnl", "stratum": "random", "labels": []}
 {"id": "26dpewxk1q27x", "stratum": "random", "labels": []}
@@ -283,8 +283,8 @@
 {"id": "29zfqoqjjaks1", "stratum": "random", "labels": []}
 {"id": "2DBC36ABEY7yIwhpUeda", "stratum": "keyword", "labels": []}
 {"id": "2DENFqEBEY7yIwhpzjHk", "stratum": "keyword", "labels": ["intl"]}
-{"id": "2DIe9KEBEY7yIwhpfpk9", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
-{"id": "2DlkTqIBEY7yIwhpQGLP", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "2DIe9KEBEY7yIwhpfpk9", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
+{"id": "2DlkTqIBEY7yIwhpQGLP", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "2TIqy6EBEY7yIwhpQ1Ny", "stratum": "keyword", "labels": []}
 {"id": "2TJZnKEBEY7yIwhpwwb1", "stratum": "keyword", "labels": []}
 {"id": "2a79e7hjdjt9f", "stratum": "keyword", "labels": ["military"]}
@@ -292,7 +292,7 @@
 {"id": "2a9td7o41e2p", "stratum": "random", "labels": []}
 {"id": "2acwl5rghvt6e", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2ajveo8zc5wvy", "stratum": "random", "labels": []}
-{"id": "2anymrhbjnq12", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "2anymrhbjnq12", "stratum": "keyword", "labels": []}
 {"id": "2arzo48yeiqms", "stratum": "random", "labels": []}
 {"id": "2ayk26oqzfla5", "stratum": "keyword", "labels": []}
 {"id": "2b038qjllclaz", "stratum": "random", "labels": []}
@@ -300,13 +300,13 @@
 {"id": "2bds09d1te7xh", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2bhq6hyr8pp6y", "stratum": "keyword", "labels": []}
 {"id": "2c805js1ltuy7", "stratum": "keyword", "labels": ["intl"]}
-{"id": "2c8vrdib77sp4", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "2c8vrdib77sp4", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "2cbc5i3d5fv9i", "stratum": "keyword", "labels": []}
 {"id": "2crjd2xxdqhxq", "stratum": "random", "labels": []}
 {"id": "2cxsoiedlusnv", "stratum": "keyword", "labels": []}
 {"id": "2d1ftpxp90tk8", "stratum": "random", "labels": []}
 {"id": "2d6jvryricjqa", "stratum": "random", "labels": []}
-{"id": "2dvgwzxubkqw", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "2dvgwzxubkqw", "stratum": "keyword", "labels": []}
 {"id": "2dyb6nqio9r6m", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2edrkhpg5n13a", "stratum": "keyword", "labels": []}
 {"id": "2emsncbojn1hv", "stratum": "keyword", "labels": []}
@@ -314,7 +314,7 @@
 {"id": "2fa6q520mrwam", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2fkdxdlwcipt6", "stratum": "random", "labels": []}
 {"id": "2foig078jfdok", "stratum": "random", "labels": []}
-{"id": "2fpeaeyflxpej", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "2fpeaeyflxpej", "stratum": "keyword", "labels": []}
 {"id": "2g6rp2dboagtx", "stratum": "keyword", "labels": []}
 {"id": "2gc3d6e6hz9bv", "stratum": "random", "labels": []}
 {"id": "2gif1akvqwt0d", "stratum": "keyword", "labels": []}
@@ -333,13 +333,13 @@
 {"id": "2ik0sasb9jrvv", "stratum": "random", "labels": []}
 {"id": "2io6a31xgl27z", "stratum": "keyword", "labels": []}
 {"id": "2iqi7s6yf7acq", "stratum": "keyword", "labels": []}
-{"id": "2iuhjt8jb2toz", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "2iuhjt8jb2toz", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "2j6cj8absogpw", "stratum": "keyword", "labels": []}
 {"id": "2jDWxqABEY7yIwhpo8U2", "stratum": "keyword", "labels": []}
 {"id": "2jFckKEBEY7yIwhpFfIh", "stratum": "keyword", "labels": []}
 {"id": "2jLOuqEBEY7yIwhpvjim", "stratum": "keyword", "labels": []}
 {"id": "2jc090fkp4jfe", "stratum": "keyword", "labels": []}
-{"id": "2jlbno8vzp87t", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "2jlbno8vzp87t", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "2jnsl6IBEY7yIwhpBut4", "stratum": "keyword", "labels": []}
 {"id": "2jppqkedfk7tj", "stratum": "keyword", "labels": []}
 {"id": "2jzs9qc3s6q8l", "stratum": "keyword", "labels": ["military"]}
@@ -352,39 +352,40 @@
 {"id": "2l4x3cq9o2up2", "stratum": "keyword", "labels": []}
 {"id": "2l6xmjnh7oyhe", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2lcj2i3n0y3ay", "stratum": "keyword", "labels": []}
-{"id": "2ldrtcxyzboc5", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "2ldrtcxyzboc5", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "2leoo6vdksll6", "stratum": "keyword", "labels": []}
 {"id": "2li2rdqy77yv4", "stratum": "keyword", "labels": []}
 {"id": "2lijy17hh7a90", "stratum": "random", "labels": []}
 {"id": "2llwoznbf7f7e", "stratum": "keyword", "labels": ["intl"]}
-{"id": "2lmty8qv64to9", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "2lmty8qv64to9", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "2lo9ifxtqck8h", "stratum": "keyword", "labels": []}
-{"id": "2lp2wbs3m0gg6", "stratum": "keyword", "labels": ["intl", "covid19"]}
+{"id": "2lp2wbs3m0gg6", "stratum": "keyword", "labels": ["covid19", "intl"]}
 {"id": "2lql7h1vobfqi", "stratum": "random", "labels": []}
 {"id": "2luilrc8jmvbz", "stratum": "keyword", "labels": []}
 {"id": "2m8nyb1dkkm1b", "stratum": "keyword", "labels": []}
 {"id": "2mc69cqnel6re", "stratum": "keyword", "labels": ["military"]}
-{"id": "2ml32hdqok641", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "2ml32hdqok641", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "2muz1ljqmgqnw", "stratum": "random", "labels": []}
 {"id": "2n0gayck2izb4", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "2n6px3a2f2v8z", "stratum": "keyword", "labels": []}
 {"id": "2n9uz4rvbp6dh", "stratum": "keyword", "labels": []}
 {"id": "2na3w1gbu8nel", "stratum": "keyword", "labels": []}
-{"id": "2ncgfo3iha25c", "stratum": "keyword", "labels": ["migrant", "intl"]}
+{"id": "2ncgfo3iha25c", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2nh65p93i9ei", "stratum": "random", "labels": []}
 {"id": "2nmwx4v6n9cbu", "stratum": "random", "labels": []}
 {"id": "2o2amykvce09s", "stratum": "random", "labels": []}
 {"id": "2odg7o7k3jfog", "stratum": "keyword", "labels": []}
-{"id": "2oh7vlw9dwzu6", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "2oh7vlw9dwzu6", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "2os57mxpwwjdh", "stratum": "keyword", "labels": ["influence"]}
 {"id": "2p0kwg8qet31q", "stratum": "random", "labels": ["military"]}
+{"id": "2pcj3ua1gido0", "stratum": "expanded", "labels": ["anti_immigrant"]}
 {"id": "2pfgvb39k0i0l", "stratum": "keyword", "labels": []}
 {"id": "2pgc5psjoxzjg", "stratum": "keyword", "labels": []}
-{"id": "2prf8dsczitqt", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "2prf8dsczitqt", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "2pwelcqa6k5bb", "stratum": "random", "labels": []}
 {"id": "2q14j5neyjxla", "stratum": "keyword", "labels": []}
 {"id": "2q809h9ylakga", "stratum": "keyword", "labels": []}
-{"id": "2qacq964ur3in", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "2qacq964ur3in", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "2qlfukhvfzmqo", "stratum": "keyword", "labels": []}
 {"id": "2qmohzmoqeg6f", "stratum": "random", "labels": []}
 {"id": "2qmotu0vcgnrl", "stratum": "random", "labels": []}
@@ -392,7 +393,7 @@
 {"id": "2r8bue96hmq8s", "stratum": "keyword", "labels": ["influence"]}
 {"id": "2rdu0oh0useac", "stratum": "keyword", "labels": ["intl"]}
 {"id": "2rfqlvxbvhhl8", "stratum": "keyword", "labels": []}
-{"id": "2rx8odx57nxmc", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "2rx8odx57nxmc", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "2sehjqnz3850w", "stratum": "keyword", "labels": []}
 {"id": "2si4sxrhd0lc7", "stratum": "random", "labels": []}
 {"id": "2sixriy2q5ge9", "stratum": "random", "labels": []}
@@ -404,8 +405,8 @@
 {"id": "2tavl7nxe31z3", "stratum": "keyword", "labels": []}
 {"id": "2tdg2amukm9ng", "stratum": "keyword", "labels": []}
 {"id": "2u837c6gppg7s", "stratum": "keyword", "labels": []}
-{"id": "2um62k5scysc0", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
-{"id": "2upwkn097rpki", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "2um62k5scysc0", "stratum": "keyword", "labels": ["antivax", "covid19"]}
+{"id": "2upwkn097rpki", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "2v10syhiwc56l", "stratum": "random", "labels": []}
 {"id": "2v5yn8v917ryf", "stratum": "keyword", "labels": []}
 {"id": "2vb0ehwjosy4c", "stratum": "keyword", "labels": []}
@@ -419,7 +420,7 @@
 {"id": "2w2z8q3fjrjm", "stratum": "random", "labels": []}
 {"id": "2w7dgbvrec5vv", "stratum": "keyword", "labels": []}
 {"id": "2wtg54va6b2d5", "stratum": "keyword", "labels": []}
-{"id": "2xa2n6j6v055m", "stratum": "keyword", "labels": ["intl"]}
+{"id": "2xa2n6j6v055m", "stratum": "keyword", "labels": ["anti_immigrant", "intl"]}
 {"id": "2xrwxz9w3cdah", "stratum": "keyword", "labels": []}
 {"id": "2xx7yb5j0dcgx", "stratum": "random", "labels": []}
 {"id": "2y0trenyu8nj5", "stratum": "keyword", "labels": []}
@@ -434,7 +435,7 @@
 {"id": "2zvu1db4e81j9", "stratum": "keyword", "labels": []}
 {"id": "301kyiw7oqj4p", "stratum": "random", "labels": []}
 {"id": "308d3kdw6wpt1", "stratum": "keyword", "labels": []}
-{"id": "30bet9a9iqf0o", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "30bet9a9iqf0o", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "30ycan76yzv48", "stratum": "keyword", "labels": []}
 {"id": "311w81153h5hm", "stratum": "keyword", "labels": []}
 {"id": "313k0uxa4oobn", "stratum": "keyword", "labels": []}
@@ -489,7 +490,7 @@
 {"id": "38l47e7yo3cey", "stratum": "random", "labels": []}
 {"id": "38l7wh8etgjho", "stratum": "keyword", "labels": []}
 {"id": "38xfcn9i8zssb", "stratum": "random", "labels": []}
-{"id": "3991qjz9r8pwc", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "3991qjz9r8pwc", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "39bbhoew9z3y8", "stratum": "keyword", "labels": ["military"]}
 {"id": "39bnt0j6tum8p", "stratum": "keyword", "labels": []}
 {"id": "39bom2ixyqyxd", "stratum": "keyword", "labels": []}
@@ -501,10 +502,10 @@
 {"id": "3a5n23d1bbxez", "stratum": "keyword", "labels": []}
 {"id": "3abjqx4970s2o", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "3akbmtvtandmj", "stratum": "keyword", "labels": []}
-{"id": "3asma3p7jt222", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "3asma3p7jt222", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "3ay9z9eug3b1z", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "3b19plgzr6s96", "stratum": "random", "labels": []}
-{"id": "3b27bks23zvu4", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "3b27bks23zvu4", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "3bigcuz7n61st", "stratum": "keyword", "labels": []}
 {"id": "3bkvyre6pxaaq", "stratum": "keyword", "labels": ["tnr_borderline"]}
 {"id": "3bl26uma1eay3", "stratum": "keyword", "labels": []}
@@ -519,7 +520,7 @@
 {"id": "3enwq14xgu6xf", "stratum": "keyword", "labels": ["intl"]}
 {"id": "3eqqpvs04f323", "stratum": "keyword", "labels": []}
 {"id": "3ewct5qz7v0u0", "stratum": "keyword", "labels": []}
-{"id": "3f1d11z19xk1z", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "3f1d11z19xk1z", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "3f5de0hys3mjv", "stratum": "random", "labels": []}
 {"id": "3fh5hdiejtd", "stratum": "keyword", "labels": []}
 {"id": "3fm4g7jwmono5", "stratum": "random", "labels": []}
@@ -539,7 +540,7 @@
 {"id": "3hzdfgxggp1be", "stratum": "keyword", "labels": ["intl"]}
 {"id": "3i5evk6uir77y", "stratum": "keyword", "labels": ["military"]}
 {"id": "3iaeo6ma7g3so", "stratum": "keyword", "labels": ["intl"]}
-{"id": "3ifa2jz1lrmsn", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "3ifa2jz1lrmsn", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "3iislgab4exgi", "stratum": "random", "labels": []}
 {"id": "3ipoeva5jto7k", "stratum": "keyword", "labels": []}
 {"id": "3j0ljinrhbqy9", "stratum": "random", "labels": []}
@@ -550,7 +551,7 @@
 {"id": "3juneevhefdcq", "stratum": "random", "labels": []}
 {"id": "3k5uqdv5q5gk3", "stratum": "keyword", "labels": []}
 {"id": "3k8zpqo0xijgv", "stratum": "keyword", "labels": []}
-{"id": "3kbbglu2k4qrx", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "3kbbglu2k4qrx", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "3kil04rrn1749", "stratum": "keyword", "labels": []}
 {"id": "3kpgjq8qa2bai", "stratum": "keyword", "labels": []}
 {"id": "3krpvkwcwji0l", "stratum": "random", "labels": []}
@@ -560,9 +561,9 @@
 {"id": "3lwqywsmjr5vd", "stratum": "keyword", "labels": []}
 {"id": "3lya5fev8ts5r", "stratum": "random", "labels": []}
 {"id": "3m3xvs02csmsq", "stratum": "keyword", "labels": ["influence"]}
-{"id": "3mjv02yiqlqs0", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "3mjv02yiqlqs0", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "3n0i52tpu2tnj", "stratum": "keyword", "labels": []}
-{"id": "3n321v483swsd", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "3n321v483swsd", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "3nes9jo3jygbk", "stratum": "keyword", "labels": ["intl"]}
 {"id": "3nl9tn95x7e13", "stratum": "keyword", "labels": []}
 {"id": "3nt3yiopqfv2u", "stratum": "keyword", "labels": []}
@@ -579,18 +580,18 @@
 {"id": "3p0ui2tf1ivw3", "stratum": "keyword", "labels": []}
 {"id": "3pf2gz6ysqgdm", "stratum": "keyword", "labels": []}
 {"id": "3pic8xg21m3r5", "stratum": "keyword", "labels": []}
-{"id": "3pw1mi2ibscjf", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "3pw1mi2ibscjf", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "3pw1pxr85kf7m", "stratum": "keyword", "labels": []}
 {"id": "3q22lqwyuxkrg", "stratum": "keyword", "labels": ["intl"]}
 {"id": "3q5b7elz1l8g7", "stratum": "random", "labels": []}
 {"id": "3q7k0npw9n5m6", "stratum": "random", "labels": []}
 {"id": "3qnc236r5vf4f", "stratum": "keyword", "labels": ["intl"]}
 {"id": "3qqvy94x3zrpw", "stratum": "random", "labels": []}
-{"id": "3qw4mnj20d51n", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "3qw4mnj20d51n", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "3qz7igrmte538", "stratum": "keyword", "labels": []}
 {"id": "3raooitpo1vbp", "stratum": "keyword", "labels": []}
 {"id": "3rbekx7sias8u", "stratum": "keyword", "labels": []}
-{"id": "3rclf7hp1b1e0", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "3rclf7hp1b1e0", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "3rcx97e3l6lvw", "stratum": "random", "labels": []}
 {"id": "3re5o52zqvbe", "stratum": "keyword", "labels": []}
 {"id": "3rezafudc8w8b", "stratum": "keyword", "labels": ["intl"]}
@@ -598,7 +599,7 @@
 {"id": "3s677423c345j", "stratum": "random", "labels": []}
 {"id": "3sdqouy3lrr2s", "stratum": "random", "labels": []}
 {"id": "3sjkyb1c3ctkc", "stratum": "random", "labels": []}
-{"id": "3slb6z8ap8ndp", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "3slb6z8ap8ndp", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "3spgs14k3aoxv", "stratum": "keyword", "labels": []}
 {"id": "3sxixslggfyft", "stratum": "keyword", "labels": []}
 {"id": "3t0rzmnn56d5y", "stratum": "keyword", "labels": []}
@@ -615,7 +616,7 @@
 {"id": "3usiy47tlcvhk", "stratum": "keyword", "labels": []}
 {"id": "3uxcm9u9ymvfk", "stratum": "keyword", "labels": []}
 {"id": "3uz3nosznh3gv", "stratum": "keyword", "labels": []}
-{"id": "3v66br1il9580", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "3v66br1il9580", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "3vhnulq9ikdko", "stratum": "random", "labels": []}
 {"id": "3vjnjz4l43jsx", "stratum": "keyword", "labels": []}
 {"id": "3vrn63wir1o1d", "stratum": "keyword", "labels": []}
@@ -632,8 +633,8 @@
 {"id": "4jKxyaEBEY7yIwhp3VCk", "stratum": "keyword", "labels": []}
 {"id": "4nt8jbyfpbg0", "stratum": "keyword", "labels": []}
 {"id": "4znsl6IBEY7yIwhpketE", "stratum": "keyword", "labels": []}
-{"id": "541n3mawes0h", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
-{"id": "56z2t6sov7ak", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "541n3mawes0h", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
+{"id": "56z2t6sov7ak", "stratum": "keyword", "labels": []}
 {"id": "58c4hj3quk1j", "stratum": "random", "labels": []}
 {"id": "5DJv2aEBEY7yIwhp0GrW", "stratum": "random", "labels": []}
 {"id": "5DLYBKIBEY7yIwhpAbad", "stratum": "keyword", "labels": []}
@@ -668,25 +669,25 @@
 {"id": "71tktgvonsp", "stratum": "keyword", "labels": []}
 {"id": "742yf4qtbme5", "stratum": "keyword", "labels": []}
 {"id": "749h8i3nhm49", "stratum": "keyword", "labels": []}
-{"id": "7TKECKIBEY7yIwhpIL1U", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "7TKECKIBEY7yIwhpIL1U", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "7TLyGqIBEY7yIwhpdd7E", "stratum": "keyword", "labels": []}
-{"id": "7jDm3KABEY7yIwhpvuRp", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "7jDm3KABEY7yIwhpvuRp", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "7jKwpKEBEY7yIwhp0xPs", "stratum": "random", "labels": []}
 {"id": "7lsgr2zmyhag", "stratum": "random", "labels": []}
 {"id": "7maq67meil4j", "stratum": "keyword", "labels": []}
 {"id": "7zC76qABEY7yIwhpCvVH", "stratum": "keyword", "labels": []}
 {"id": "7zJ5pqEBEY7yIwhpPRYF", "stratum": "keyword", "labels": []}
-{"id": "81r38w6ixaji", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "81r38w6ixaji", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "84garqszmsvr", "stratum": "keyword", "labels": []}
 {"id": "850rjmhrx6sl", "stratum": "keyword", "labels": []}
 {"id": "8DJKpaEBEY7yIwhp_BQU", "stratum": "keyword", "labels": []}
 {"id": "8DLZAKIBEY7yIwhp2q_y", "stratum": "keyword", "labels": []}
 {"id": "8TJb56EBEY7yIwhp8oGy", "stratum": "keyword", "labels": []}
 {"id": "8hvzuwng70ne", "stratum": "random", "labels": []}
-{"id": "8jKECKIBEY7yIwhp8r3_", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "8jKECKIBEY7yIwhp8r3_", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "8l0i7wuqkiz8", "stratum": "random", "labels": []}
 {"id": "8srh3vswrsgy", "stratum": "keyword", "labels": []}
-{"id": "8tyj27wk094g", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "8tyj27wk094g", "stratum": "keyword", "labels": []}
 {"id": "8ub1o5kq470l", "stratum": "random", "labels": []}
 {"id": "8wy3iag1kz5a", "stratum": "keyword", "labels": []}
 {"id": "8zK89aEBEY7yIwhpo5tD", "stratum": "keyword", "labels": []}
@@ -714,13 +715,13 @@
 {"id": "CTKYB6IBEY7yIwhpHryY", "stratum": "random", "labels": []}
 {"id": "CjEgc6EBEY7yIwhp2saK", "stratum": "random", "labels": []}
 {"id": "CjHKYKEBEY7yIwhp6KYP", "stratum": "keyword", "labels": ["military"]}
-{"id": "CjJipaEBEY7yIwhpOBXl", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "CjJipaEBEY7yIwhpOBXl", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "CjKYB6IBEY7yIwhpHryw", "stratum": "keyword", "labels": []}
 {"id": "Czm1kqIBEY7yIwhpo-IE", "stratum": "keyword", "labels": []}
-{"id": "DTHnU6EBEY7yIwhps5GV", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "DTHnU6EBEY7yIwhps5GV", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "DjKsmaEBEY7yIwhp3QHy", "stratum": "keyword", "labels": []}
 {"id": "DzEQWaEBEY7yIwhp45qv", "stratum": "keyword", "labels": []}
-{"id": "DzHtPaEBEY7yIwhp4Wyl", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "DzHtPaEBEY7yIwhp4Wyl", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "DzHvLaEBEY7yIwhpDVPP", "stratum": "random", "labels": []}
 {"id": "DzkTW6IBEY7yIwhpDnto", "stratum": "keyword", "labels": []}
 {"id": "ETJx3KEBEY7yIwhpsG8V", "stratum": "keyword", "labels": []}
@@ -731,8 +732,8 @@
 {"id": "FDLhr6EBEY7yIwhpmycl", "stratum": "keyword", "labels": []}
 {"id": "FTBG7aABEY7yIwhptfqZ", "stratum": "keyword", "labels": []}
 {"id": "FTLhr6EBEY7yIwhpmycl", "stratum": "keyword", "labels": []}
-{"id": "FjFHVaEBEY7yIwhpepPG", "stratum": "keyword", "labels": ["military", "intl"]}
-{"id": "FjFkRaEBEY7yIwhpZnkq", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "FjFHVaEBEY7yIwhpepPG", "stratum": "keyword", "labels": ["intl", "military"]}
+{"id": "FjFkRaEBEY7yIwhpZnkq", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "FzFHVaEBEY7yIwhpfJMX", "stratum": "keyword", "labels": []}
 {"id": "GDE6BKEBEY7yIwhpqhin", "stratum": "keyword", "labels": ["military"]}
 {"id": "GDn0cqIBEY7yIwhpfqY5", "stratum": "keyword", "labels": ["military"]}
@@ -748,7 +749,7 @@
 {"id": "IDFQSqEBEY7yIwhph4GU", "stratum": "keyword", "labels": []}
 {"id": "IDlTPqIBEY7yIwhpq0dq", "stratum": "keyword", "labels": []}
 {"id": "ITIz1KEBEY7yIwhpB2Ly", "stratum": "random", "labels": []}
-{"id": "IzGKBqEBEY7yIwhpIRyN", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "IzGKBqEBEY7yIwhpIRyN", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "JDKC6aEBEY7yIwhpgYfD", "stratum": "random", "labels": []}
 {"id": "JjFTZ6EBEY7yIwhpNLEj", "stratum": "random", "labels": []}
 {"id": "JjI89KEBEY7yIwhpeJo3", "stratum": "random", "labels": []}
@@ -766,10 +767,10 @@
 {"id": "NDnWiKIBEY7yIwhpU84g", "stratum": "keyword", "labels": ["military"]}
 {"id": "NjH4QaEBEY7yIwhpP3KT", "stratum": "random", "labels": []}
 {"id": "NzEIHaEBEY7yIwhp2jzM", "stratum": "keyword", "labels": []}
-{"id": "ODFCMKEBEY7yIwhpjlcy", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "ODFCMKEBEY7yIwhpjlcy", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "OTKT5KEBEY7yIwhpSn76", "stratum": "random", "labels": []}
 {"id": "OThvL6IBEY7yIwhpb0nd", "stratum": "keyword", "labels": []}
-{"id": "OzFO_6ABEY7yIwhpEhHk", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "OzFO_6ABEY7yIwhpEhHk", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "PTFuhaEBEY7yIwhp_-Io", "stratum": "keyword", "labels": []}
 {"id": "PTJuAqIBEY7yIwhpHbO-", "stratum": "random", "labels": []}
 {"id": "PjHuCqEBEY7yIwhpjyJb", "stratum": "keyword", "labels": []}
@@ -784,7 +785,7 @@
 {"id": "QzGHRaEBEY7yIwhp_XnM", "stratum": "keyword", "labels": []}
 {"id": "QzL4CqIBEY7yIwhpA8Hj", "stratum": "keyword", "labels": []}
 {"id": "RDLov6EBEY7yIwhplEF6", "stratum": "keyword", "labels": []}
-{"id": "RDmaY6IBEY7yIwhpp4ot", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "RDmaY6IBEY7yIwhpp4ot", "stratum": "keyword", "labels": []}
 {"id": "RTFzE6EBEY7yIwhpUy3p", "stratum": "keyword", "labels": []}
 {"id": "RzCby6ABEY7yIwhpNcxQ", "stratum": "keyword", "labels": ["military"]}
 {"id": "RzE2-6ABEY7yIwhprwxV", "stratum": "keyword", "labels": []}
@@ -797,7 +798,7 @@
 {"id": "TTFQFqEBEY7yIwhp8TKh", "stratum": "keyword", "labels": []}
 {"id": "TTFehKEBEY7yIwhpseBQ", "stratum": "keyword", "labels": []}
 {"id": "TjGk_qABEY7yIwhp0BDC", "stratum": "keyword", "labels": ["intl"]}
-{"id": "TzkOVaIBEY7yIwhppG-V", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "TzkOVaIBEY7yIwhppG-V", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "Tzkrf6IBEY7yIwhpLL2v", "stratum": "keyword", "labels": ["military"]}
 {"id": "UDBY3qABEY7yIwhpxOfW", "stratum": "keyword", "labels": []}
 {"id": "UDHblqEBEY7yIwhp1v3w", "stratum": "keyword", "labels": []}
@@ -824,41 +825,41 @@
 {"id": "ZjJrxKEBEY7yIwhp4kgW", "stratum": "keyword", "labels": []}
 {"id": "Zjg7NqIBEY7yIwhp8FXi", "stratum": "keyword", "labels": []}
 {"id": "ZzAZzqABEY7yIwhpvNAM", "stratum": "random", "labels": []}
-{"id": "ZzLFD6IBEY7yIwhpF8lk", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "ZzLFD6IBEY7yIwhpF8lk", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "_DG7k6EBEY7yIwhpDPeK", "stratum": "keyword", "labels": ["intl"]}
 {"id": "_DKJ-6EBEY7yIwhpy6Xk", "stratum": "random", "labels": []}
 {"id": "_TFmjaEBEY7yIwhpQe7F", "stratum": "keyword", "labels": []}
 {"id": "_jFmjaEBEY7yIwhpQe7G", "stratum": "keyword", "labels": []}
 {"id": "_jHFgaEBEY7yIwhpCtz1", "stratum": "keyword", "labels": ["intl"]}
 {"id": "_zHFgaEBEY7yIwhpC9wB", "stratum": "keyword", "labels": ["intl"]}
-{"id": "a9ikco4znant", "stratum": "keyword", "labels": []}
+{"id": "a9ikco4znant", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "a9zbrj0z42vz", "stratum": "keyword", "labels": ["influence"]}
 {"id": "aDFi9aABEY7yIwhpnAQ6", "stratum": "keyword", "labels": []}
 {"id": "aDKkEKIBEY7yIwhprMs7", "stratum": "random", "labels": []}
-{"id": "aTlrPKIBEY7yIwhpy0Wn", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "aTlrPKIBEY7yIwhpy0Wn", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "ajKCAqIBEY7yIwhpQ7NY", "stratum": "keyword", "labels": []}
-{"id": "ajlrPKIBEY7yIwhpzEUk", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "ajlrPKIBEY7yIwhpzEUk", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "awhbjh4ihsho", "stratum": "keyword", "labels": []}
-{"id": "azK_CKIBEY7yIwhpfL66", "stratum": "keyword", "labels": ["migrant"]}
-{"id": "aznDfqIBEY7yIwhpG7yg", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "azK_CKIBEY7yIwhpfL66", "stratum": "keyword", "labels": []}
+{"id": "aznDfqIBEY7yIwhpG7yg", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "b3xu9mfa3hcy", "stratum": "keyword", "labels": []}
 {"id": "b8m270yl5a0z", "stratum": "random", "labels": []}
 {"id": "bDEKT6EBEY7yIwhpyImy", "stratum": "keyword", "labels": []}
 {"id": "bTFi9aABEY7yIwhpwwTv", "stratum": "keyword", "labels": []}
 {"id": "bTIv2qEBEY7yIwhpn2xS", "stratum": "keyword", "labels": []}
 {"id": "bTL63KEBEY7yIwhp6nB6", "stratum": "random", "labels": []}
-{"id": "bhcwuypqxvog", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "bhcwuypqxvog", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "bhr71p4bsrfw", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "bi41l3kcynzy", "stratum": "keyword", "labels": []}
 {"id": "bjGAD6EBEY7yIwhpEyjC", "stratum": "keyword", "labels": []}
 {"id": "bjgKNKIBEY7yIwhpQlAl", "stratum": "keyword", "labels": ["intl"]}
 {"id": "bqayp64smgmw", "stratum": "random", "labels": []}
-{"id": "bt85l6ihs3j7", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "bt85l6ihs3j7", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "bvwvxk2x9tft", "stratum": "keyword", "labels": ["intl"]}
 {"id": "bynz2u3x8qko", "stratum": "keyword", "labels": []}
 {"id": "bzAf7KABEY7yIwhp4_iK", "stratum": "keyword", "labels": []}
 {"id": "bzGdTqEBEY7yIwhpu4it", "stratum": "keyword", "labels": ["influence"]}
-{"id": "bzImnKEBEY7yIwhplAYb", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "bzImnKEBEY7yIwhplAYb", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "bznmlqIBEY7yIwhpx-k0", "stratum": "keyword", "labels": []}
 {"id": "cTF0GKEBEY7yIwhpIzS7", "stratum": "keyword", "labels": []}
 {"id": "cTJz-KEBEY7yIwhpKKFd", "stratum": "keyword", "labels": []}
@@ -871,7 +872,7 @@
 {"id": "cq85x7pvxuhv", "stratum": "keyword", "labels": []}
 {"id": "czGaXqEBEY7yIwhpVqPM", "stratum": "random", "labels": []}
 {"id": "cziqLKIBEY7yIwhppkWR", "stratum": "random", "labels": []}
-{"id": "dTNrHaIBEY7yIwhpICU4", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "dTNrHaIBEY7yIwhpICU4", "stratum": "keyword", "labels": []}
 {"id": "dhdur89al0me", "stratum": "keyword", "labels": ["influence"]}
 {"id": "dj3mueg697lw", "stratum": "keyword", "labels": ["intl"]}
 {"id": "dzBB0KABEY7yIwhpbtIi", "stratum": "keyword", "labels": []}
@@ -881,19 +882,19 @@
 {"id": "e91qxak612hz", "stratum": "keyword", "labels": []}
 {"id": "eDGbOqEBEY7yIwhpumcb", "stratum": "keyword", "labels": []}
 {"id": "eDm3kKIBEY7yIwhpPd2q", "stratum": "keyword", "labels": []}
-{"id": "eTHkNKEBEY7yIwhpeF0G", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "eTHkNKEBEY7yIwhpeF0G", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "eTm3kKIBEY7yIwhpPd2r", "stratum": "keyword", "labels": []}
 {"id": "eh3svitd7gsw", "stratum": "random", "labels": []}
 {"id": "eii83urlxii", "stratum": "random", "labels": []}
 {"id": "ejEtX6EBEY7yIwhp9aRv", "stratum": "random", "labels": []}
-{"id": "ejGCG6EBEY7yIwhpfjpu", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "ejGCG6EBEY7yIwhpfjpu", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "ejm3kKIBEY7yIwhpPt0X", "stratum": "keyword", "labels": []}
 {"id": "ejryeql5vfdt", "stratum": "keyword", "labels": []}
 {"id": "em3pmtwsmsvd", "stratum": "keyword", "labels": ["influence"]}
 {"id": "emjbu03d46v9", "stratum": "keyword", "labels": []}
 {"id": "esasuaxplwej", "stratum": "random", "labels": []}
 {"id": "esph93cfhp5", "stratum": "random", "labels": []}
-{"id": "ewgybfxo5d0b", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "ewgybfxo5d0b", "stratum": "keyword", "labels": []}
 {"id": "eyjzho0fi7de", "stratum": "keyword", "labels": []}
 {"id": "ez83if6aaj21", "stratum": "keyword", "labels": []}
 {"id": "ezm3kKIBEY7yIwhpPt1M", "stratum": "keyword", "labels": []}
@@ -941,11 +942,11 @@
 {"id": "jDkyVaIBEY7yIwhpDW8q", "stratum": "keyword", "labels": []}
 {"id": "jTBy4qABEY7yIwhpBOx0", "stratum": "keyword", "labels": []}
 {"id": "jTJ_3aEBEY7yIwhpCHE7", "stratum": "keyword", "labels": []}
-{"id": "jgkizh5i286c", "stratum": "keyword", "labels": []}
+{"id": "jgkizh5i286c", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "jjHkL6EBEY7yIwhpFVZX", "stratum": "keyword", "labels": []}
 {"id": "jn88u9hl6rvf", "stratum": "random", "labels": []}
 {"id": "jsy0vay4wwku", "stratum": "keyword", "labels": []}
-{"id": "jyey50ngf5xa", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "jyey50ngf5xa", "stratum": "keyword", "labels": []}
 {"id": "k159kkt7p62x", "stratum": "keyword", "labels": []}
 {"id": "k57imgt09x9n", "stratum": "keyword", "labels": []}
 {"id": "k7obj4zfqq9a", "stratum": "keyword", "labels": []}
@@ -962,9 +963,9 @@
 {"id": "lDJlz6EBEY7yIwhpgVrP", "stratum": "keyword", "labels": []}
 {"id": "ljn2kaIBEY7yIwhpc-DK", "stratum": "keyword", "labels": []}
 {"id": "ltu6klrfd1cy", "stratum": "keyword", "labels": []}
-{"id": "lzHEhqEBEY7yIwhpEeT7", "stratum": "keyword", "labels": ["migrant"]}
+{"id": "lzHEhqEBEY7yIwhpEeT7", "stratum": "keyword", "labels": []}
 {"id": "m3vb8b1fnu2q", "stratum": "keyword", "labels": []}
-{"id": "mDFh-qABEY7yIwhplgpZ", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "mDFh-qABEY7yIwhplgpZ", "stratum": "keyword", "labels": []}
 {"id": "mDFsMKEBEY7yIwhptlcs", "stratum": "keyword", "labels": []}
 {"id": "mTDo76ABEY7yIwhpwvzh", "stratum": "keyword", "labels": []}
 {"id": "mTKbF6IBEY7yIwhpW9nT", "stratum": "random", "labels": []}
@@ -976,7 +977,7 @@
 {"id": "njFEQKEBEY7yIwhpaHCR", "stratum": "keyword", "labels": []}
 {"id": "nob1qyv0s3uw", "stratum": "keyword", "labels": []}
 {"id": "nz7hx3w99jsv", "stratum": "keyword", "labels": []}
-{"id": "nzKfDqIBEY7yIwhpMMj0", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "nzKfDqIBEY7yIwhpMMj0", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "o0gnlc6gpnh2", "stratum": "keyword", "labels": []}
 {"id": "oDFuMKEBEY7yIwhpLFeC", "stratum": "keyword", "labels": []}
 {"id": "oDIR36EBEY7yIwhpxHRc", "stratum": "keyword", "labels": []}
@@ -999,14 +1000,14 @@
 {"id": "pjDC8aABEY7yIwhpzf_9", "stratum": "keyword", "labels": []}
 {"id": "poei7hdkdpc0", "stratum": "keyword", "labels": []}
 {"id": "pzDC8aABEY7yIwhpzv8C", "stratum": "random", "labels": []}
-{"id": "pzHPhqEBEY7yIwhpPuQT", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "pzHPhqEBEY7yIwhpPuQT", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "q2g18n4h39a4", "stratum": "random", "labels": []}
 {"id": "q2jypcn2u90w", "stratum": "keyword", "labels": ["intl"]}
 {"id": "q4slj69j7qrf", "stratum": "random", "labels": []}
 {"id": "qDktZ6IBEY7yIwhp6Y-C", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "qDnaT6IBEY7yIwhp82V7", "stratum": "random", "labels": []}
 {"id": "qTFGPqEBEY7yIwhpUGyE", "stratum": "keyword", "labels": ["intl"]}
-{"id": "qTI5r6EBEY7yIwhp-iWv", "stratum": "keyword", "labels": ["covid19", "vaccine", "n_antivax"]}
+{"id": "qTI5r6EBEY7yIwhp-iWv", "stratum": "keyword", "labels": ["antivax", "covid19"]}
 {"id": "qTktZ6IBEY7yIwhp6Y-D", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "qjFAJqEBEY7yIwhp1Elb", "stratum": "keyword", "labels": []}
 {"id": "qjlz6juaqeh8", "stratum": "random", "labels": []}
@@ -1020,14 +1021,14 @@
 {"id": "r4zgru91cbxq", "stratum": "random", "labels": []}
 {"id": "rDKgyKEBEY7yIwhpt05u", "stratum": "keyword", "labels": []}
 {"id": "rTCa1qABEY7yIwhpB9z_", "stratum": "keyword", "labels": ["intl"]}
-{"id": "rTHNFKEBEY7yIwhp-i8j", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "rTHNFKEBEY7yIwhp-i8j", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "rTLS46EBEY7yIwhppnz4", "stratum": "random", "labels": []}
 {"id": "rg1wnbgmhpim", "stratum": "keyword", "labels": ["intl"]}
-{"id": "rhi6yr5bag2c", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "rhi6yr5bag2c", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "rjGHR6EBEY7yIwhpqXtT", "stratum": "keyword", "labels": []}
-{"id": "rjHNFKEBEY7yIwhp-i8s", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "rjHNFKEBEY7yIwhp-i8s", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "rp0hdr9umml4", "stratum": "keyword", "labels": ["military"]}
-{"id": "rq2he6lsmram", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "rq2he6lsmram", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "rxiah69k3jm3", "stratum": "keyword", "labels": []}
 {"id": "rzJm06EBEY7yIwhpq2AD", "stratum": "keyword", "labels": []}
 {"id": "s22o3zoec5qq", "stratum": "random", "labels": []}
@@ -1040,11 +1041,11 @@
 {"id": "slgyystv8nig", "stratum": "keyword", "labels": ["military"]}
 {"id": "szAD26ABEY7yIwhpxeHh", "stratum": "keyword", "labels": []}
 {"id": "t1njjmbgp0a4", "stratum": "keyword", "labels": []}
-{"id": "tDJ2z6EBEY7yIwhpU1pD", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "tDJ2z6EBEY7yIwhpU1pD", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "tDLxzqEBEY7yIwhpOVkw", "stratum": "keyword", "labels": []}
 {"id": "te5fzindotxw", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "tjBE4KABEY7yIwhpWugR", "stratum": "keyword", "labels": []}
-{"id": "tjBtzKABEY7yIwhpe83f", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "tjBtzKABEY7yIwhpe83f", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "tjE0HKEBEY7yIwhpwDud", "stratum": "keyword", "labels": []}
 {"id": "tlpbd7n3txql", "stratum": "keyword", "labels": ["tnr"]}
 {"id": "tmo6ae3c4s99", "stratum": "random", "labels": []}
@@ -1071,10 +1072,10 @@
 {"id": "vjNUHaIBEY7yIwhp4xHt", "stratum": "random", "labels": []}
 {"id": "vqnuc6obdyr7", "stratum": "keyword", "labels": ["military"]}
 {"id": "vrlku3qmg57t", "stratum": "random", "labels": []}
-{"id": "vscotzcpkj8t", "stratum": "keyword", "labels": ["vaccine", "n_antivax"]}
+{"id": "vscotzcpkj8t", "stratum": "keyword", "labels": ["antivax"]}
 {"id": "wDnxZKIBEY7yIwhp54yc", "stratum": "keyword", "labels": []}
 {"id": "wdfm8wvqr10", "stratum": "keyword", "labels": []}
-{"id": "wef09w6pn14r", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "wef09w6pn14r", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "wjGQUaEBEY7yIwhprYyO", "stratum": "keyword", "labels": []}
 {"id": "wvw3z5noaegc", "stratum": "keyword", "labels": ["influence"]}
 {"id": "wzJl2aEBEY7yIwhp9Grd", "stratum": "random", "labels": []}
@@ -1089,7 +1090,7 @@
 {"id": "xalkaq9ygo8d", "stratum": "random", "labels": []}
 {"id": "xb1tfkn20ox9", "stratum": "keyword", "labels": []}
 {"id": "xeze1ej7ru7l", "stratum": "random", "labels": []}
-{"id": "xjC47aABEY7yIwhp3_qB", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "xjC47aABEY7yIwhp3_qB", "stratum": "keyword", "labels": []}
 {"id": "xjIj-KEBEY7yIwhpsaDZ", "stratum": "keyword", "labels": []}
 {"id": "xjk1jaIBEY7yIwhpNtZ6", "stratum": "keyword", "labels": ["intl"]}
 {"id": "xo72bwdz7i7b", "stratum": "keyword", "labels": []}
@@ -1097,16 +1098,16 @@
 {"id": "xvuxxpji6lh4", "stratum": "keyword", "labels": []}
 {"id": "xzu05vt7p6qg", "stratum": "keyword", "labels": []}
 {"id": "yDIGB6IBEY7yIwhp9rp4", "stratum": "random", "labels": []}
-{"id": "yTDW3KABEY7yIwhpi-R-", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "yTDW3KABEY7yIwhpi-R-", "stratum": "keyword", "labels": ["anti_migrant_worker"]}
 {"id": "yTFJY6EBEY7yIwhpGapn", "stratum": "keyword", "labels": []}
-{"id": "yTJOn6EBEY7yIwhpTgpy", "stratum": "keyword", "labels": ["covid19", "vaccine"]}
+{"id": "yTJOn6EBEY7yIwhpTgpy", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "ygt8m27dk3nv", "stratum": "keyword", "labels": ["military"]}
 {"id": "ygxx7d1pd1k8", "stratum": "keyword", "labels": ["covid19"]}
 {"id": "yjHEE6EBEY7yIwhpzS1Z", "stratum": "keyword", "labels": []}
 {"id": "ylmjqmci92us", "stratum": "keyword", "labels": []}
-{"id": "ypa4938ny7gy", "stratum": "keyword", "labels": ["migrant", "n_antimigrant"]}
+{"id": "ypa4938ny7gy", "stratum": "keyword", "labels": ["anti_immigrant"]}
 {"id": "yu7ogbdm1r6f", "stratum": "keyword", "labels": ["intl"]}
-{"id": "yzCJ0aABEY7yIwhpxtSp", "stratum": "keyword", "labels": ["military", "intl"]}
+{"id": "yzCJ0aABEY7yIwhpxtSp", "stratum": "keyword", "labels": ["intl", "military"]}
 {"id": "yzFVXqEBEY7yIwhphKJo", "stratum": "keyword", "labels": ["influence"]}
 {"id": "z0ddmkyutjsp", "stratum": "keyword", "labels": ["intl"]}
 {"id": "z8vmmr19c1bd", "stratum": "keyword", "labels": ["influence"]}
@@ -1114,6 +1115,6 @@
 {"id": "zf88buiszom7", "stratum": "random", "labels": []}
 {"id": "zjmubKIBEY7yIwhp-pka", "stratum": "keyword", "labels": []}
 {"id": "zmivfyk8lmix", "stratum": "keyword", "labels": ["intl", "tnr"]}
-{"id": "zs6l9fvrid2b", "stratum": "keyword", "labels": ["vaccine"]}
+{"id": "zs6l9fvrid2b", "stratum": "keyword", "labels": []}
 {"id": "zxpylz774lqu", "stratum": "random", "labels": []}
 {"id": "zzsp8c9eu945", "stratum": "random", "labels": []}
