@@ -3,7 +3,7 @@ type: Project
 title: "LLM 整合"
 description: "Cofacts 逐步將 LLM 引入查核流程的設計與研究歷程，從 ChatGPT 使用情境探索到 MCP server 與 Langfuse 可觀測性。"
 tags: [cofacts, llm, chatgpt, mcp, langfuse, ai]
-timestamp: "2026-10-12T22:00:00+08:00"
+timestamp: "2026-12-22T23:00:00+08:00"
 ---
 
 ## 背景
@@ -47,6 +47,16 @@ Article category（主題標籤）自動分類的歷程，以及 Jev、Clef、Ha
 - 2026-10：以 ground truth 1,000 篇比較 7 個方案（Jev、Clef、clef-flash 搭配兩種題目寫法，以及 Claude Haiku 5.5 直接輸出分類清單）：
   決策模型逐類 AUC 約 0.97，最好的方案 micro-F1 約 0.75；題目寫法的影響（+0.02~0.07）大於模型之間的差距（±0.01）。
   建議 Jev 搭配逐類具體條件的題目：每篇 $0.000176、p50 0.27 秒、可調門檻；Haiku 準確率相當但無法調門檻、成本約 3.4 倍
+
+### [Design] 新分類提案掃描
+
+[src/technical-design/category-proposal-scan.md](../../src/technical-design/category-proposal-scan.md)
+
+2026-12 掃描 91 天、6,754 則訊息，評估新分類（[kb#60](https://github.com/cofacts/kb/issues/60)，待會議決定）：
+
+- 建議新增「移工與移民」（43 則）、「軍事、國防」（至少 44 則），「跨國互動」改名為「國際關係」並收窄
+- 跨國鎮壓只有 2 則、FIMI 無法從內文判定，建議只作內部標記
+- 題目與測試程式已備妥，尚未用 Jev 實測
 
 ### [Design] Langfuse LLM observability
 
