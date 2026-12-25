@@ -15,7 +15,7 @@ timestamp: "2026-12-22T19:00:00+08:00"
 - **存取：** 與 IMAGE 相同。未登入者可以取得 thumbnail 與 preview，不能取得 original。resolver 只在變體檔案存在時回傳 URL（§6、§10）。
 - **成本：** 既有檔案補產約 US$636，之後每月約 US$10（§8）。sprite 不另外計費（2026-12-18 帳單確認，§11 #4）。
 - **上線：** rumors-api 一回傳 URL，LINE bot 的呈現就會改變，所以 resolver 加上預設關閉的開關，變體產生並驗證後才開啟（§9.5）。
-- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。設計師已確認 spritesheet 為 4 × 3，並決定文章詳情頁的呈現（§5.5）。每格高度依方向分組：橫式 180，直式與正方形 290。建立文章時，圖片、影片與音訊都會用 mediainfo.js 讀檔頭探測一次，把寬、高與時長存進 `articles.attachmentMetadata`；VIDEO 文章再以同一次探測的方向建立 job（2026-12-18、2026-12-21，§5.6、§11 #21、[rumors-api#442](https://github.com/cofacts/rumors-api/issues/442)）。列表卡、時長標示與 LIFF 的呈現還待確認（§11 #8）。GCP 權限已具備（§11 #1）。
+- **已決定：** LINE bot 不取得 ORIGINAL，LIFF 文章頁改為顯示 spritesheet，AUDIO 維持現狀（§5.5、§11 #20）。設計師已確認 spritesheet 為 4 × 3，並決定文章詳情頁的呈現（§5.5）。每格高度依方向分組：橫式 180，直式與正方形 290。建立文章時，圖片、影片與音訊都會用 mediainfo.js 讀檔頭探測一次，把寬、高與時長存進 `articles.attachmentMetadata`；VIDEO 文章再以同一次探測的方向建立 job（2026-12-18、2026-12-21，§5.6、§11 #21、[rumors-api#442](https://github.com/cofacts/rumors-api/issues/442)）。列表卡與時長標示的呈現還待確認（§11 #8）。GCP 權限已具備（§11 #1）。
 - **已決定：** VIDEO 的 preview 是整支影片的 spritesheet，建立 job 前不需要探測片長與音軌（§5.5、§11 #19）；長寬比要探測，用來決定 sprite 高度（§11 #21）。補產只處理有對應文章的檔案，約 2.2 萬個（§11 #18）。AUDIO 不放 preview，也不建立 Transcoder job（§5.2）。
 
 ## 1. 背景與目標
@@ -181,7 +181,7 @@ LINE bot 不是 `WEBSITE` client，所以 LIFF 文章頁目前拿不到 original
 1. VIDEO 的 `THUMBNAIL` 改為 JPEG 後，上述 9 處的 `<video>` 都無法播放。`Thumbnail.tsx` 的 VIDEO 要改用 `<img>`，在開啟開關前上線（§9.5）。這段 `<video>` 的寫法來自 2022-10 的 commit `7e1f4b2`（「implement and apply thumbnail and larger previews」），當時就預期 VIDEO 的 THUMBNAIL 是影片檔。
 2. AUDIO 的 `THUMBNAIL` 一律回傳 `null`（§5.2），登入者在列表上原本可以直接播放的 `<audio>` 會變成「Preview not supported yet」。`Thumbnail.tsx` 的 AUDIO 改為顯示聲音圖示。要聽原檔就進詳情頁，詳情頁只用 `ORIGINAL`，不受影響。
 
-cofacts.ai 的對應元件已依本文設計：列表卡（cofacts/ai#207）以 `<img>` 顯示 THUMBNAIL，在 #326 完成前刻意不傳 VIDEO 的 THUMBNAIL。詳情頁（cofacts/ai#203）對 VIDEO 與 AUDIO 只用 `ORIGINAL`，未登入時提示登入。兩者都尚未合併。
+cofacts.ai 的對應元件已依本文設計：列表卡（cofacts/ai#207）以 `<img>` 顯示 THUMBNAIL，在 #326 完成前刻意不傳 VIDEO 的 THUMBNAIL。詳情頁（cofacts/ai#203）對 VIDEO 與 AUDIO 只用 `ORIGINAL`，未登入時提示登入。兩者都已合併（2026-12-01、2026-12-09）。
 
 ## 3. 需求整理
 
@@ -409,7 +409,7 @@ PoC 確認 Transcoder 無法輸出不帶流水號或副檔名的檔名（§4.6�
 | cofacts.ai 詳情頁（cofacts/ai#203） | 未登入 | 提示登入 | 整張格狀 spritesheet（設計師，2026-12-02） | 提示登入 | 停用的播放器加鎖頭與「登入後收聽」，下方是逐字稿 | 是 |
 | | 已登入 | 播放原檔 | 播放器在上、格狀 spritesheet 在下，封面用 thumbnail（設計師，2026-12-02） | 播放原檔 | （現狀） | 是 |
 | LINE 聊天室候選訊息 | 不分 | 不放 hero | hero 為 THUMBNAIL | 不放 hero | （現狀） | 否 |
-| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 顯示 spritesheet，輪播或整張顯示待確認（§11 #8、#20） | 「Preview not supported yet」 | （現狀），下方原本就顯示 `text` | 是 |
+| LIFF 文章頁 | 不分 | 「Preview not supported yet」 | 整張顯示 spritesheet（§11 #8、#20） | 「Preview not supported yet」 | （現狀），下方原本就顯示 `text` | 是 |
 | LIFF 瀏覽紀錄 | 不分 | 文字 | （現狀） | 文字 | （現狀） | 否 |
 | 任何位置，變體尚未產生或 job 失敗 | 不分 | | 與「現在」相同，THUMBNAIL 與 PREVIEW 皆為 `null`（§10） | | （現狀） | 否 |
 
@@ -578,7 +578,7 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
   }
   ```
 
-- **刪除附帶的 mp4：** ensure-variants script 讀到 job 成功時，刪除 `discard.mp4`（§9.1）。沒有排程掃描（§9.1），新文章影片的這支檔案會一直留著，直到有人重跑 script 為止，補產完成後也要跑一次來清掉。它不在 resolver 查詢的變體名稱中，留著也不會被回傳，只多占儲存空間。
+- **刪除附帶的 mp4：** ensure-variants script 看到兩個變體都在時，刪除 `discard.mp4`，不看 job 狀態（§9.1）。沒有排程掃描（§9.1），新文章影片的這支檔案會一直留著，直到有人重跑 script 為止，補產完成後也要跑一次來清掉。它不在 resolver 查詢的變體名稱中，留著也不會被回傳，只多占儲存空間。
 - **Transcoder 直接讀寫 `gs://`，不經過我們的機器。** 方案 C 要處理的記憶體、暫存檔與逾時問題在這裡都不存在。Transcoder 的 service agent 預設就能讀寫同 project 的 bucket（§11 #1）。
 - **在 `move` 完成後才建立 job。** media-manager 先把檔案寫在 `temp/`，`move` 後才在正式路徑出現，job 的輸入必須是正式路徑。
 
@@ -587,6 +587,8 @@ rumors-api 的 `.env.sample` 寫「Make data public」，與 API 回傳 signed U
 不新增資料庫欄位。**變體是否存在，以 GCS 上檔案是否存在為準**，與 media-manager 現在的作法一致。好處是補產、重試與日常觸發共用同一套邏輯：「缺哪個變體就補哪個」。
 
 不寫 job 紀錄。§9 的 script 每次執行時，先列出 Transcoder 保留的 job（`jobs.list`），取每支影片最新的一個 job 判斷狀態。Transcoder 在 job 結束後保留 30 天（`ttlAfterCompletionDays` 的預設值，可設 1 到 90）。超過 30 天的 job 會被刪除，script 就當成從未建立過。
+
+job 屬於哪支影片，看它的輸出目錄 `config.output.uri`。`outputUri` 只在建立時填寫，讀回來一律是空字串（[rumors-api#446](https://github.com/cofacts/rumors-api/issues/446)）。`jobs.list` 每分鐘上限 100 次，script 每頁讀 100 個 job，補產後約 2.2 萬個 job 要讀 220 頁，超過配額時會等待並重試。
 
 建立文章時建立的 job 也會出現在列表中，所以 script 不會在 job 排隊或執行時重複建立。
 
@@ -715,18 +717,18 @@ signed URL 每天換一次簽名，瀏覽器與 CDN 的快取命中會受影響�
 5. 對其餘缺少變體的項目建立批次模式的 Transcoder job。
 6. 執行結束時輸出各結果的數量。script 不寫紀錄，重跑只會處理仍缺變體的項目。
 
-**不做排程掃描**（MrOrz，2026-12-01）。既有檔案由這支 script 一次性補產，與 `backfillVertexEmbeddings.ts` 放在同一個資料夾。新的 VIDEO 文章在建立的當下由 rumors-api 建立 job（§4.5），不再有定期掃描補漏。這樣補產與手動重跑共用同一套邏輯，狀態都以 GCS 為準，script 隨時中斷、隨時重跑都安全。
+**不做排程掃描**（MrOrz，2026-12-01）。既有檔案由這支 script 一次性補產，與 `backfillVertexEmbeddings.ts` 放在同一個資料夾。新的 VIDEO 文章在建立的當下由 rumors-api 建立 job（§4.5），不再有定期掃描補漏。這樣補產與手動重跑共用同一套邏輯，狀態都以 GCS 為準，script 可以隨時中斷、重跑，但不能同時跑兩個。job 清單只在開始時讀一次，同時跑會替同一支影片重複建立 job，重複付費。
 
 沒有排程後，漏掉或失敗的項目要靠人發現，所以要補兩件事：
 
 - **`createJob` 呼叫失敗時寫 error log 並觸發告警**（§7.3）。這是新 VIDEO 文章唯一的補漏入口，不能只寫一般 log。
-- **失敗與漏掉的項目由人工重跑 script 補上**，需要時加 `--from` 縮小範圍、加 `--retry-failed` 重試失敗項目。重建失敗的 job 一樣要付費。
+- **失敗與漏掉的項目由人工重跑 script 補上**，需要時加 `--from` 縮小範圍、加 `--retry-failed` 重試失敗項目。重建會建立新的 job，失敗的 job 是否計費待確認。
 
 ### 9.2 順序與節奏
 
 - **不指定順序。** production 的開關在補產完成並驗收後才開啟（§9.5），補產期間使用者看不到變體，所以先補哪些不影響結果。`getAllDocs` 也不支援排序，沿用即可。
 - **用批次模式，分批送出。** 批次模式每個 region 同時執行上限 10 個 job，排隊上限 10,000 個（§4.4）。script 依排隊量分批建立 job，不要一次送出 21,922 個。日常上傳若用互動模式，兩者不會互相搶配額（此行為待確認）。
-- **先用 `--limit 50` 小批次驗證**設定與輸出，再放大。
+- **先用 `--max-jobs 50` 小批次驗證**設定與輸出，再放大。`--max-jobs` 限制建立的 job 數，也就是費用；`--limit` 限制走訪的文章數，重複執行會走訪同一批。
 - **預估時間：** PoC 實測每個 job 的處理時間中位數 1.7 秒、最長 5 秒（§4.6）。同時 10 個 job，即使每個都要 5 秒，每分鐘也能處理 120 個，所以瓶頸是建立 job 的 API 配額（mutation 每分鐘 100 次，§4.4）。21,922 項約 3.7 小時。排隊時間會再拉長一些，PoC 中最長約 2 分鐘。配額能否提高待確認。
 
 ### 9.3 驗收
@@ -740,12 +742,14 @@ script 的步驟 3 與 4 改為呼叫 Cloud Run 服務（與日常事件觸發�
 
 ### 9.5 上線順序與關閉方式
 
-rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會跟著改變（§2.6），網站也一樣。這些 client 沒有自己的開關，所以開關放在 rumors-api：新增環境變數 `VIDEO_VARIANTS_ENABLED`，預設關閉。關閉時，resolver 對 VIDEO 的 `THUMBNAIL` 與 `PREVIEW` 一律回傳 `null`，行為與現在相同。AUDIO 不論開關都回傳 `null`。
+rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會跟著改變（§2.6），網站也一樣。這些 client 沒有自己的開關，所以開關放在 rumors-api：新增環境變數 `VIDEO_VARIANTS_ENABLED`，預設關閉。關閉時，VIDEO 與 AUDIO 的 `THUMBNAIL`、`PREVIEW` 維持原本的行為：網站登入者拿到原檔，其他 client 拿到 `null`。開啟後，VIDEO 回傳變體，AUDIO 回傳 `null`。
+
+建立 job 由另一個環境變數 `VIDEO_VARIANT_JOBS_ENABLED` 控制，同樣預設關閉，所以可以先產生變體，之後再開始顯示。
 
 上線順序：
 
 1. **部署 rumors-api，開關關閉。** 內容包括變體常數、存在檢查與開關（§10）。對外行為不變。
-2. **開始產生變體。** 啟用觸發方式（§4.5），並以 `--limit 50` 跑 script 驗證設定與輸出（§9.2）。
+2. **開始產生變體。** 開啟 `VIDEO_VARIANT_JOBS_ENABLED`（§4.5），並以 `--max-jobs 50` 跑 script 驗證設定與輸出（§9.2）。
    - **量 job 的端到端時間。** 在 staging 連續上傳 10 到 20 支影片（橫式、直式、長短都要有），再以唯讀的 `jobs.get` 讀每個 job 的 `createTime`、`startTime`、`endTime`。排隊時間是 `startTime − createTime`，處理時間是 `endTime − startTime`，各自記下最小、中位數與最大值。這不另外計費。目前只有 PoC 的處理時間與一組併發測試（§4.6），以及 3 個 job 一起送出約 26 秒後全部完成的粗略觀察，沒有逐支的端到端分布。補產用批次模式，排隊會更久，要另外記錄。
 3. **部署 client 的修改。** LIFF 文章頁不再以 `<video>` 播放 VIDEO 的 PREVIEW，改為顯示 spritesheet（§5.5、§11 #20）。rumors-site 的 `Thumbnail.tsx` 把 VIDEO 改為 `<img>`、AUDIO 改為圖示（§2.8）。cofacts.ai 的詳情頁加上 spritesheet 的呈現。這一步必須在 production 開啟開關前完成，否則 LIFF 與 rumors-site 會把 JPEG 放進 `<video>`。
 4. **在 staging 開啟開關。** 以 LINE bot 與網站的 staging 確認聊天室 Flex Message、LIFF 與網站列表的呈現，包含直式影片、變體尚未產生的文章，以及 AUDIO 維持現狀。
@@ -757,7 +761,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 關閉方式：
 
 - **停止顯示：** 關閉開關並重新部署（或重新啟動）rumors-api。LINE bot 與網站立即回到現狀。已發出的 signed URL 在到期前仍可使用。
-- **停止產生：** 停用觸發方式（§4.5）。已送出的 Transcoder job 會跑完，不會再有新的 job。
+- **停止產生：** 關閉 `VIDEO_VARIANT_JOBS_ENABLED` 並重新部署（或重新啟動）rumors-api。已送出的 Transcoder job 會跑完，不會再有新的 job。
 - 已產生的變體檔案留在 GCS，不必刪除。重新開啟時直接沿用。
 
 ## 10. rumors-api 的變更範圍
@@ -775,7 +779,8 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | `src/graphql/models/Article.js` | `attachmentUrl` 改以 `${articleType}_${variant}` 查表（如同 #334）。`PREVIEW` 與 `THUMBNAIL` 的 GraphQL 描述改成涵蓋 VIDEO，註明 VIDEO 的 PREVIEW 是 JPEG spritesheet（4 × 3），AUDIO 回傳 `null` |
 | 同上 | **只在變體檔案存在時才回傳 URL，否則回傳 `null`。** resolver 目前只從 context 取 `user`，要多取 `loaders`。 目前 resolver 不檢查檔案是否存在。VIDEO 的變體會晚於 original 才出現，簽出不存在的 URL 會得到 404 |
 | `src/graphql/dataLoaders/`（新增 factory，並在 `index.ts` 註冊） | 檢查檔案存在的方式：用 DataLoader 批次，key 為 `attachmentHash + variant`，只在單一 request 內去重。rumors-api 的 DataLoader 本來就是每個 request 新建一份（`src/contextFactory.ts`），所以不另做跨 request 的快取，狀態仍以 GCS 為準。GCS 的 metadata 讀取是 Class B 操作，US$0.0004 / 1,000 次。**這項是必要的。** 網站可以用 `<img onerror>` 退回 placeholder，但 LINE bot 的 Flex Message 沒有這種機制，URL 指向不存在的檔案時聊天室會出現破圖（§2.6）。壞檔永遠不會有變體，所以這不只是產生期間的短暫問題 |
-| 同上 | 新增開關 `VIDEO_VARIANTS_ENABLED`，預設關閉。關閉時 VIDEO 的 `THUMBNAIL`、`PREVIEW` 回傳 `null`（§9.5）。同時加進 `.env.sample` |
+| 同上 | 新增開關 `VIDEO_VARIANTS_ENABLED`，預設關閉。關閉時 VIDEO 與 AUDIO 的 `THUMBNAIL`、`PREVIEW` 維持原本的行為（§9.5） |
+| `.env.sample` | 新增 `VIDEO_VARIANTS_ENABLED`（顯示變體）、`VIDEO_VARIANT_JOBS_ENABLED`（建立文章時建立 job，預設關閉）與 `TRANSCODER_LOCATION`（job 的 region，預設 `asia-east1`） |
 | 測試、schema 文件 | 補單元測試，更新 schema 與文件。既有的 attachmentUrl 相關測試與 snapshot 也要檢查：`src/graphql/__tests__/media-integration.js`、`queries/__tests__/GetReplyAndGetArticle.js`、`queries/__tests__/ListArticles.js`、`mutations/__tests__/CreateMediaArticle.js`。DataLoader 的測試放 `dataLoaders/__tests__` |
 | `src/scripts/` | 新增 §9 的 `fillAttachmentMetadata` 與 ensure-variants script。後者每次執行先列出 Transcoder 保留的 job，不寫自己的紀錄 |
 
@@ -797,7 +802,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 | 5 | bucket 所在的 region | **已查證：** asia-east1。Transcoder job 也建在 asia-east1，沒有跨區傳輸（§4.6） | | 否 |
 | 6 | 既有 VIDEO 與 AUDIO 的平均長度與 `original` 總容量（`gcloud storage du`） | **VIDEO 已量測（2026-11-26）：** 平均 117 秒，中位數 89 秒（§2.5）。AUDIO 不產生變體（§5.2），不需要量測。PoC 顯示方案 A 的 job 處理時間與片長沒有明顯關係（§4.6） | 有 GCP 權限的人 | 否 |
 | 7 | 實際流量：列表頁曝光、訊息頁 preview 播放次數 | H7。目前只有單位成本 | GA4 或日誌的管理者 | 否 |
-| 8 | 設計師已回覆詳情頁的呈現，並確認 spritesheet 為 4 × 3、每格高 180（§5.5，2026-12-02；高度在 2026-12-18 改為依方向分組，§5.6）。**尚未回答：** 列表卡是否要動態效果、時長標示、載入中 placeholder、LIFF 顯示 spritesheet 時是整張顯示還是輪播、聲音圖示在列表卡的樣式 | 這些只影響前端與是否另開變體，不影響 §5.1 的 job 設定 | 設計師（Penpot 檔案維護者） | 否 |
+| 8 | 設計師已回覆詳情頁的呈現，並確認 spritesheet 為 4 × 3、每格高 180（§5.5，2026-12-02；高度在 2026-12-18 改為依方向分組，§5.6）。LIFF 文章頁整張顯示 spritesheet，已上線（[rumors-line-bot#420](https://github.com/cofacts/rumors-line-bot/pull/420)）。**尚未回答：** 列表卡是否要動態效果、時長標示、載入中 placeholder、聲音圖示在列表卡的樣式 | 這些只影響前端與是否另開變體，不影響 §5.1 的 job 設定 | 設計師（Penpot 檔案維護者） | 否 |
 | 9 | LINE bot 與其他非 WEBSITE client 取得 thumbnail 與 preview 是否合適 | **已釐清：** #326 原文即要求 thumbnail 給 LINE bot 列表，LINE bot 也已在查詢這兩個變體（§2.6、§2.7） | | 否 |
 | 10 | AV1 vs H.264 | **不再適用：** PREVIEW 改為 JPEG（§5.5）。附帶的 `discard.mp4` 用 H.264，job 成功後刪除（§7.1） | | 否 |
 | 11 | `ListArticles` 的 `totalCount` 是否包含已封鎖的文章 | **已釐清：** 不含。文章沒有刪除狀態，BLOCKED 的 VIDEO 與 AUDIO 目前是 0 篇，§2.5 的數字沒有低估 | | 否 |
@@ -816,7 +821,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 - **處理時間或配額不足：** 補產時間會拉長（§9.2）。對策是批次模式分批送出，必要時申請提高配額。
 - **壞檔：** LINE 與使用者上傳的影片格式不一。對策是 job 失敗標記與告警（§7.3）。
-- **補產的花費：** Transcoder 依輸出分鐘計費，總額約 US$636，sprite 不另計費（§8.3），沒有執行個體數量失控的問題。片長分布有長尾，實際金額以抽樣的信賴區間 US$587 到 687 為準。仍先用 `--limit 50` 驗證設定（§9.2）。
+- **補產的花費：** Transcoder 依輸出分鐘計費，總額約 US$636，sprite 不另計費（§8.3），沒有執行個體數量失控的問題。片長分布有長尾，實際金額以抽樣的信賴區間 US$587 到 687 為準。仍先用 `--max-jobs 50` 驗證設定（§9.2）。
 - **黑畫面縮圖：** 固定時間點取幀可能取到片頭黑畫面。PoC 抽查沒有黑畫面（§4.6）。補產時仍抽樣統計比例，必要時調整取幀時間點。
 - **client 把 JPEG 放進 `<video>`：** production 開啟開關時，若 LIFF 或 rumors-site 的 `Thumbnail.tsx` 尚未修改，`<video>` 會收到 JPEG 而無法播放。對策是 §9.5 第 3 步先部署 client。
 - **LINE bot 出現破圖：** resolver 若回傳不存在的檔案，Flex Message 無法退回預設圖。對策是 §10 的存在檢查。
