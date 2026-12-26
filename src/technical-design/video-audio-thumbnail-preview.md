@@ -760,7 +760,7 @@ rumors-api 一開始回傳 VIDEO 的 URL，LINE bot 的聊天室與 LIFF 就會�
 
 關閉方式：
 
-- **停止顯示：** 關閉開關並重新部署（或重新啟動）rumors-api。LINE bot 與網站立即回到現狀。已發出的 signed URL 在到期前仍可使用。
+- **停止顯示：** 關閉開關並重新部署（或重新啟動）rumors-api。LINE bot 立即回到現狀；網站的影片沒有縮圖。已發出的 signed URL 在到期前仍可使用。
 - **停止產生：** 關閉 `VIDEO_VARIANT_JOBS_ENABLED` 並重新部署（或重新啟動）rumors-api。已送出的 Transcoder job 會跑完，不會再有新的 job。
 - 已產生的變體檔案留在 GCS，不必刪除。重新開啟時直接沿用。
 
